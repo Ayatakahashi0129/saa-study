@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SAA対策">
+<meta name="robots" content="noindex">
+<title>AWS SAA 試験対策</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#1d2433; --muted:#667085; --line:#e4e7ec;
+  --accent:#2f5bea; --accent-ink:#ffffff; --accent-soft:#e8eefe;
+  --ok:#12805c; --ok-soft:#e3f5ec; --ng:#c4320a; --ng-soft:#fdece6; --warn:#b54708;
+  --S:#2f5bea; --R:#7a3fd1; --P:#0e8a7d; --C:#a15c07; --warn-soft:#fdf1e3;
+  --bS:#2f5bea; --bR:#6b34c4; --bP:#0c7a6e; --bC:#8f5206; --hl:#fff6d6; --hl-line:#d9a400;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --axis:#c3c2b7; /* chart series (dataviz reference palette, validated) */
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1218; --panel:#181c25; --ink:#e7eaf0; --muted:#9aa3b2; --line:#2a303c;
+    --accent:#6d8dff; --accent-ink:#0f1218; --accent-soft:#1f2a4a;
+    --ok:#3ccf91; --ok-soft:#12302a; --ng:#ff7a59; --ng-soft:#3a1e17; --warn:#f6a54b;
+    --S:#6d8dff; --R:#b38cff; --P:#3cc7b5; --C:#f0a54a; --warn-soft:#352614;
+    --bS:#2a46b0; --bR:#5a2ea6; --bP:#0a6359; --bC:#7a4508; --hl:#332b10; --hl-line:#c79a1a;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --axis:#383835;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,"Noto Sans Math","Cambria Math",sans-serif;line-height:1.7;font-size:16px;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{max-width:880px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.02em;margin-right:auto}
+.brand small{color:var(--muted);font-weight:500;margin-left:6px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{border:0;background:transparent;padding:6px 12px;border-radius:999px;cursor:pointer;color:var(--muted);font-weight:600}
+nav button[aria-current="true"]{background:var(--accent-soft);color:var(--accent)}
+main{max-width:880px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:1.35rem;margin:.2em 0 .6em}
+h2{font-size:1.05rem;margin:1.4em 0 .6em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+@media (max-width:640px){.g4{grid-template-columns:repeat(2,1fr)} .g3,.g2{grid-template-columns:1fr}}
+.stat .v{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .k{color:var(--muted);font-size:.85rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel);padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 10px;font-size:.9rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.big{display:block;text-align:left;padding:16px}
+.big b{display:block;font-size:1.02rem}
+.big span{color:var(--muted);font-size:.86rem;font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;user-select:none;font-size:.9rem;background:var(--panel)}
+.chip input{margin:0;accent-color:var(--accent)}
+.chip.on{border-color:var(--accent);background:var(--accent-soft)}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor}
+.tag.S{color:var(--S)} .tag.R{color:var(--R)} .tag.P{color:var(--P)} .tag.C{color:var(--C)}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:700;margin-bottom:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg label{padding:6px 14px;cursor:pointer;border-right:1px solid var(--line)}
+.seg label:last-child{border-right:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent-soft);color:var(--accent);font-weight:700}
+select{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;max-width:100%}
+.progress{height:6px;background:var(--line);border-radius:999px;overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.qmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.ov{display:inline-block;border-top:1.3px solid currentColor;padding-top:1px;margin-top:3px;line-height:1.15}
+.ul{text-decoration:underline;text-underline-offset:3px}
+.dl{border-bottom:1.5px dashed currentColor;padding-bottom:1px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.25}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
+.frac>span{font-size:.92em}
+.m{font-family:"Noto Sans Math","Cambria Math","STIX Two Math",inherit}
+.stem,.choice,.exp{font-variant-numeric:normal}
+sup,sub{font-size:.72em;line-height:0}
+.qtw{display:block;overflow-x:auto;margin:10px 0;white-space:normal}
+.qt{border-collapse:collapse;font-size:.92rem;min-width:min(100%,360px)}
+.qt th,.qt td{border:1px solid var(--line);padding:5px 9px;text-align:center;vertical-align:middle}
+.qt th{background:var(--accent-soft)}
+.stem{white-space:pre-wrap;font-size:1.02rem;margin:4px 0 16px}
+.choices{display:grid;gap:8px}
+.choice{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:12px 14px;cursor:pointer;line-height:1.6}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice .k{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.choice.ok{border-color:var(--ok);background:var(--ok-soft)} .choice.ok .k{background:var(--ok);color:var(--panel)}
+.choice.ng{border-color:var(--ng);background:var(--ng-soft)} .choice.ng .k{background:var(--ng);color:var(--panel)}
+.choice.sel{border-color:var(--accent);background:var(--accent-soft)}
+.choice:disabled{cursor:default}
+.verdict{font-weight:700;font-size:1.05rem;margin:16px 0 6px}
+.verdict.ok{color:var(--ok)} .verdict.ng{color:var(--ng)}
+.exp{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin-top:8px}
+.exp p{margin:.45em 0}
+.qimgd{margin-top:8px;font-size:.85rem;color:var(--muted);white-space:normal} .qimgd summary{cursor:pointer} .qimgd .qimg{margin-top:6px}
+.qimg{display:block;max-width:100%;height:auto;background:#fff;border-radius:6px;padding:6px;margin:0 0 6px}
+.exp .econ{font-weight:700;color:var(--ok)}
+.ech{display:flex;gap:10px;align-items:flex-start;margin:.55em 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.ech .ek{flex:0 0 auto;min-width:24px;height:24px;padding:0 6px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.85rem}
+.ech.ok{border-color:var(--ok)} .ech.ok .ek{background:var(--ok);color:var(--panel)}
+.navq{display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.palette{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}
+.palette button{width:34px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:.8rem}
+.palette button.done{background:var(--accent-soft);border-color:var(--accent)}
+.palette button.cur{outline:2px solid var(--accent)}
+.palette button.flag{box-shadow:inset 0 -3px 0 var(--warn)}
+.bars{display:grid;gap:8px}
+.barrow{display:grid;grid-template-columns:minmax(120px,220px) 1fr 64px;gap:10px;align-items:center;font-size:.9rem}
+.barrow .track{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:999px}
+.barrow .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+@media (max-width:560px){.barrow{grid-template-columns:1fr 64px}.barrow .track{grid-column:1 / -1;order:3}}
+.score{font-size:3rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.pass{color:var(--ok)} .fail{color:var(--ng)}
+.list{display:grid;gap:8px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.item summary{cursor:pointer;list-style:none}
+.item summary::-webkit-details-marker{display:none}
+/* flashcards */
+.card-wrap{perspective:1200px;margin:8px 0 14px}
+.card{position:relative;min-height:280px;cursor:pointer;transition:transform .45s;transform-style:preserve-3d}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:auto}
+.face.back{transform:rotateY(180deg)}
+.face .term{font-size:1.55rem;font-weight:800;line-height:1.4}
+.face .desc{font-size:1.05rem;line-height:1.8;text-align:left;max-width:640px}
+.face .hint{position:absolute;bottom:10px;left:0;right:0;color:var(--muted);font-size:.8rem}
+.face .grp{position:absolute;top:12px;left:16px;color:var(--muted);font-size:.8rem}
+@media (prefers-reduced-motion: reduce){.card{transition:none}}
+.boxes{display:flex;gap:4px}
+.boxes i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.boxes i.on{background:var(--ok)}
+input[type=search]{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px}
+.gloss{display:grid;gap:6px}
+.gloss .item b{display:block}
+mark{background:var(--accent-soft);color:inherit;padding:0 2px;border-radius:3px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:.78rem;font-family:ui-monospace,monospace}
+a{color:var(--accent)}
+.note{font-size:.85rem;color:var(--muted);margin-top:24px}
+/* 要点解説 */
+.topic{scroll-margin-top:110px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
+.topic>summary{list-style:none;cursor:pointer;position:relative;overflow:hidden;padding:14px 90px 14px 18px;color:#fff;background:var(--bS);display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:start}
+.topic>summary.R{background:var(--bR)} .topic>summary.P{background:var(--bP)} .topic>summary.C{background:var(--bC)}
+.topic>summary::-webkit-details-marker{display:none}
+.topic>summary .kick{font-size:.72rem;letter-spacing:.08em;opacity:.85}
+.topic>summary .tt{grid-column:1 / -1;font-weight:800;font-size:1.25rem;line-height:1.35;margin-top:2px}
+.topic>summary .en{grid-column:1 / -1;font-size:.78rem;opacity:.85;line-height:1.4}
+.topic>summary .ld{grid-column:1 / -1;font-size:.9rem;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.3)}
+.topic>summary .lv{font-size:.8rem;white-space:nowrap;opacity:.9}
+.topic>summary .no{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:4rem;font-weight:900;line-height:1;opacity:.22;font-variant-numeric:tabular-nums;pointer-events:none}
+.topic .tb{padding:6px 18px 16px}
+.topic .tb p{margin:.6em 0}
+.topic .tb ul{margin:.5em 0;padding-left:1.3em}
+.topic .tb li{margin:.25em 0}
+main.gwide{max-width:1180px}
+@media (max-width:560px){ .topic>summary{padding:12px 54px 12px 14px;grid-template-columns:1fr} .topic>summary .lv{white-space:normal} .topic>summary .no{font-size:2.6rem;right:8px} .topic>summary .tt{font-size:1.1rem} .topic .tb{padding:6px 12px 14px} .gpc{grid-template-columns:1fr} }
+.gcols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 22px}
+@media (min-width:900px){ .gcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+.gh{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.88rem;margin:14px 0 4px}
+.gh::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--accent)}
+.gname .chips{display:flex;flex-wrap:wrap;gap:6px}
+.gname .nm{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--line);border-radius:8px;padding:3px 9px;background:var(--bg);font-size:.86rem}
+.gname .nm>b{color:var(--accent);font-size:1rem} .gname .nm span b{color:var(--accent)}
+.gname .small{margin-top:6px}
+.gpc{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.88rem}
+.gpc>div{border-radius:10px;padding:8px 10px}
+.gpc>div:first-child{background:var(--ok-soft)} .gpc>div:last-child{background:var(--ng-soft)}
+.gpc>div>b{display:block;font-size:.8rem} .gpc>div:first-child>b{color:var(--ok)} .gpc>div:last-child>b{color:var(--ng)}
+.gpc ul{margin:.2em 0 0;padding-left:1.1em}
+.gcols .tw td:first-child{white-space:normal;min-width:6em}
+.tw tr.hi td{background:var(--hl);font-weight:700}
+.tw tr.hi td:first-child{box-shadow:inset 4px 0 0 var(--hl-line)}
+.callout.plus{background:var(--bg);border:1px solid var(--line)} .callout.plus>b:first-child{color:var(--muted)}
+.callout.plus dl{margin:2px 0 0} .callout.plus dt{font-weight:700;display:inline} .callout.plus dt::after{content:"："} .callout.plus dd{display:inline;margin:0} .callout.plus dd::after{content:"";display:block;margin-bottom:4px}
+.callout.ex{background:var(--bg);border:1px dashed var(--line)}
+.callout.pt{background:var(--accent-soft);border-left:4px solid var(--accent)} .callout.pt>b:first-child{color:var(--accent)}
+.callout.rd{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--P)} .callout.rd>b:first-child{color:var(--P)}
+.callout ul{margin:.2em 0 0;padding-left:1.2em}
+.tw{overflow-x:auto;margin:10px 0;-webkit-overflow-scrolling:touch}
+.tw table{border-collapse:collapse;width:100%;min-width:420px;font-size:.9rem}
+.tw th,.tw td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.tw th{background:var(--accent-soft);color:var(--ink);white-space:nowrap}
+.tw td:first-child{font-weight:600;white-space:nowrap}
+.formula{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;white-space:pre-wrap;font-size:.92rem;margin:10px 0;font-variant-numeric:tabular-nums}
+.callout{border-radius:10px;padding:9px 12px;margin:10px 0;font-size:.92rem}
+.callout>b:first-child{display:block;font-size:.8rem;margin-bottom:2px}
+.callout.trap{background:var(--hl);border-left:4px solid var(--hl-line)} .callout.trap>b:first-child{color:var(--warn)}
+.callout.tip{background:var(--ok-soft);border-left:4px solid var(--ok)} .callout.tip>b:first-child{color:var(--ok)}
+.callout.key{background:var(--accent-soft);border-left:4px solid var(--accent);font-size:1rem;font-weight:600} .callout.key>b:first-child{color:var(--accent)}
+.callout.eg{background:var(--warn-soft);border-left:4px solid var(--warn)} .callout.eg>b:first-child{color:var(--warn)}
+.dg{margin:12px 0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 8px}
+.dg svg{display:block;margin:0 auto;width:100%;height:auto;font-family:inherit;overflow:visible}
+@media (max-width:560px){ .dg{overflow-x:auto;-webkit-overflow-scrolling:touch} .dg svg{min-width:440px} .dg::after{content:"← 横にスクロールできます →";display:block;text-align:center;font-size:.72rem;color:var(--muted);margin-top:4px} }
+.dg .dgtip{cursor:help;outline:none} .dg .dgtip:hover circle:last-child,.dg .dgtip:focus circle:last-child{r:6.5}
+.dg .dgtip:hover path,.dg .dgtip:focus path{opacity:.8}
+.dg figcaption{font-size:.85rem;color:var(--muted);margin-top:6px;text-align:center}
+.rel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+.gsec{margin:22px 0 8px;font-size:.95rem;color:var(--muted);display:flex;gap:8px;align-items:center}
+.glinks{margin-top:10px;font-size:.9rem}
+.glinks a{cursor:pointer;margin-right:12px}
+
+/* SAA版で追加 */
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.multi{display:inline-block;font-size:.8rem;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:1px 8px;margin-bottom:8px}
+.choice.miss{border-color:var(--ok);border-style:dashed}
+.choice.miss .k{background:var(--ok-soft);color:var(--ok)}
+.choice .k{border-radius:8px}
+.dm{display:inline-block;font-size:.72rem;font-weight:700;padding:0 6px;border-radius:5px;color:#fff;background:var(--bS);margin-right:4px}
+.dm.R{background:var(--bR)} .dm.P{background:var(--bP)} .dm.C{background:var(--bC)}
+.svc{font-weight:700;color:var(--ink)}
+@media (max-width:560px){
+  .brand small,.kbd{display:none}
+  nav button{padding:4px 10px}
+  .bar{padding:8px 16px;gap:6px}
+  .card{min-height:320px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">AWS SAA 試験対策<small id="hdr-sub"></small></div>
+    <nav id="nav">
+      <button data-v="home">ホーム</button>
+      <button data-v="setup">テスト</button>
+      <button data-v="guide">要点解説</button>
+      <button data-v="cards">暗記カード</button>
+      <button data-v="gloss">用語集</button>
+      <button data-v="record">記録</button>
+    </nav>
+  </div>
+</header>
+<main id="app"></main>
+
+<script>
+const DATA = {"questions":[{"id":"s01","no":1,"d":"S","g":"ネットワーク","svc":"CloudFront・S3","title":"S3の静的サイトをCloudFront経由だけで配信する","q":"ある企業は、S3 バケットに置いた静的 Web サイトを Amazon CloudFront で配信している。利用者が S3 のオブジェクト URL へ直接アクセスできないようにし、CloudFront 経由のアクセスだけを許可したい。最も適切な方法はどれか。","c":["S3 の静的ウェブサイトホスティングを有効にしてバケットを公開し、CloudFront に AWS WAF を関連付ける。","すべてのオブジェクトに署名付き URL を発行し、URL を CloudFront のオリジンに設定する。","CloudFront ディストリビューションにオリジンアクセスコントロール（OAC）を設定し、S3 バケットポリシーでそのディストリビューションからのアクセスだけを許可する。S3 のパブリックアクセスはブロックする。","S3 のゲートウェイ VPC エンドポイントを作成し、バケットポリシーで aws:SourceVpce を条件にアクセスを許可する。"],"a":[2],"e":["CloudFront だけに S3 を読ませる仕組みがオリジンアクセスコントロール（OAC）。バケットポリシーのプリンシパルを `cloudfront.amazonaws.com` にし、条件 `AWS:SourceArn` でディストリビューションを絞る。バケット自体は非公開のままにできる。","A：バケットを公開すると S3 の URL へ直接アクセスできてしまう。WAF は CloudFront への攻撃を防ぐもので、S3 への直接アクセスは防げない。","B：署名付き URL は個々のオブジェクトへの一時的なアクセスを与えるもので、CloudFront のオリジンにする使い方はしない。","C：正しい。OAC は従来の OAI（オリジンアクセスアイデンティティ）の後継で、SSE-KMS で暗号化したオブジェクトにも対応する。","D：VPC エンドポイントは VPC 内からのアクセス経路。CloudFront は VPC の外から S3 にアクセスするので、この条件では CloudFront も拒否される。"]},{"id":"s02","no":2,"d":"S","g":"セキュリティ・ID","svc":"IAM","title":"EC2からS3へ認証情報を埋め込まずにアクセスする","q":"EC2 インスタンス上のアプリケーションが S3 バケットのオブジェクトを読み書きする。アクセスキーをコードや設定ファイルに置かずに、最小権限で安全にアクセスさせたい。最も適切な方法はどれか。","c":["S3 バケットポリシーで、インスタンスのパブリック IP アドレスからのアクセスを許可する。","必要な S3 操作だけを許可した IAM ロールを作成し、インスタンスプロファイルとして EC2 インスタンスに関連付ける。","ルートユーザーのアクセスキーを AWS Secrets Manager に保存し、アプリケーションから取得する。","IAM ユーザーを作成してアクセスキーを発行し、インスタンスのユーザーデータで環境変数に設定する。"],"a":[1],"e":["EC2 から AWS のサービスを呼び出すときは IAM ロール（インスタンスプロファイル）を使う。インスタンスメタデータ経由で一時的な認証情報が配られ、自動でローテーションされるので、長期のアクセスキーを管理しなくてよい。","A：IP アドレスだけで許可すると、そのアドレスからのリクエストは誰でも通ってしまい、認証にならない。パブリック IP は停止・起動で変わることもある。","B：正しい。ポリシーは必要なバケット・操作に絞って最小権限にする。","C：ルートユーザーのアクセスキーは作成しないのが原則。保存場所を変えても権限が強すぎる。","D：長期のアクセスキーがユーザーデータに平文で残り、漏えいとローテーションの手間が生じる。"]},{"id":"s03","no":3,"d":"S","g":"ネットワーク","svc":"VPC エンドポイント","title":"プライベートサブネットからインターネットを経由せずS3へ","q":"プライベートサブネットにある EC2 インスタンスが、大量のデータを S3 に書き込んでいる。セキュリティ方針により通信をインターネットに出さないことが求められている。追加の料金を最も抑えて要件を満たす方法はどれか。","c":["S3 のゲートウェイ VPC エンドポイントを作成し、プライベートサブネットのルートテーブルに関連付ける。","パブリックサブネットに NAT ゲートウェイを作成し、プライベートサブネットのルートテーブルから向ける。","S3 のインターフェイス VPC エンドポイント（AWS PrivateLink）を各 AZ に作成する。","インターネットゲートウェイを VPC にアタッチし、EC2 インスタンスに Elastic IP アドレスを割り当てる。"],"a":[0],"e":["S3 と DynamoDB には、料金のかからないゲートウェイ型の VPC エンドポイントがある。ルートテーブルにプレフィックスリスト宛てのルートが追加され、通信は AWS のネットワーク内にとどまる。","A：正しい。追加料金なしで、インターネットを経由しない。","B：NAT ゲートウェイ経由の通信はインターネットゲートウェイから出ていく。時間料金に加えて処理したデータ量にも料金がかかる。","C：インターフェイスエンドポイントでも要件は満たせるが、時間料金とデータ処理料金がかかる。オンプレミスから Direct Connect 経由で S3 に入る場合などに使う。","D：インスタンスをインターネットに出すことになり、要件に反する。"]},{"id":"s04","no":4,"d":"S","g":"セキュリティ・ID","svc":"Secrets Manager","title":"データベースのパスワードを自動でローテーションする","q":"Amazon RDS for MySQL に接続するアプリケーションが、データベースのパスワードを設定ファイルに書いている。パスワードを安全に保管し、30 日ごとに自動でローテーションしたい。運用の手間が最も少ない方法はどれか。","c":["AWS Systems Manager Parameter Store の SecureString パラメータに保存し、cron で動くスクリプトでパスワードを変更する。","パスワードを EC2 インスタンスのユーザーデータに書き、30 日ごとにインスタンスを作り直す。","パスワードを AWS KMS のカスタマー管理キーで暗号化し、暗号文を設定ファイルに書く。","AWS Secrets Manager にシークレットとして保存し、自動ローテーションを有効にする。アプリケーションは実行時にシークレットを取得する。"],"a":[3],"e":["自動ローテーションが組み込まれているのは Secrets Manager。RDS・Aurora・Redshift などは、ローテーション用の Lambda 関数をコンソールから設定するだけで使える。","A：Parameter Store でも暗号化して保存できるが、ローテーションの仕組みは自分で作る必要がある。","B：ユーザーデータはインスタンスから読めてしまい、保管場所として不適切。","C：暗号化はできるが、ローテーションは自動化されない。","D：正しい。"]},{"id":"s05","no":5,"d":"S","g":"管理・ガバナンス","svc":"Organizations（SCP）","title":"全アカウントで CloudTrail の停止を禁止する","q":"ある企業は AWS Organizations で 40 個の AWS アカウントを管理している。各アカウントの管理者権限を持つユーザーであっても、AWS CloudTrail の証跡を停止・削除できないようにしたい。最も適切な方法はどれか。","c":["各アカウントの IAM ユーザーにアクセス許可の境界（パーミッションバウンダリー）を設定する。","AWS Config のマネージドルールで CloudTrail が有効かどうかを評価する。","組織のルートまたは OU に、`cloudtrail:StopLogging` と `cloudtrail:DeleteTrail` を拒否するサービスコントロールポリシー（SCP）をアタッチする。","各アカウントの IAM ユーザーとロールに、CloudTrail の停止・削除を拒否するポリシーをアタッチする。"],"a":[2],"e":["SCP はアカウント全体で使える権限の上限を決める。SCP で拒否した操作は、そのアカウントの管理者（ルートユーザーを含む）でも実行できない。複数アカウントへ一括で強制するガードレールに向いている。","A：境界は付けた IAM エンティティにしか効かず、管理者は境界を外したり、境界のないユーザーを作ったりできる。","B：Config は設定が規則どおりかを評価・検出するサービスで、操作そのものは止められない。","C：正しい。なお SCP は管理アカウントには効かない。","D：管理者は自分でそのポリシーを外せるので、強制にならない。"]},{"id":"s06","no":6,"d":"S","g":"セキュリティ・ID","svc":"KMS","title":"暗号鍵の利用を監査できる保存時の暗号化","q":"規制により、S3 に保存するデータを暗号化し、暗号鍵をいつ・誰が使ったかを監査ログに残すこと、鍵の利用を許可する主体を自社で管理することが求められている。鍵の管理の手間はできるだけ抑えたい。最も適切な方法はどれか。","c":["Amazon S3 マネージドキーによるサーバー側の暗号化（SSE-S3）を使う。","顧客提供キーによるサーバー側の暗号化（SSE-C）を使い、鍵はオンプレミスで保管する。","アプリケーションで独自の暗号ライブラリを使って暗号化してから S3 に保存する。","AWS KMS のカスタマー管理キーによるサーバー側の暗号化（SSE-KMS）を使い、キーポリシーで利用者を制限する。"],"a":[3],"e":["SSE-KMS のカスタマー管理キーなら、キーポリシーで使える主体を決められ、鍵の利用（Decrypt など）は CloudTrail に記録される。ローテーションも KMS に任せられる。","A：SSE-S3 の鍵は AWS が管理し、キーポリシーで利用者を制御したり、鍵ごとの利用を監査したりはできない。","B：鍵を自社で保管・送信する必要があり、管理の手間が大きい。鍵の利用ログも AWS 側には残らない。","C：クライアント側の暗号化でも暗号化はできるが、鍵の管理と監査をすべて自前で作ることになる。","D：正しい。"]},{"id":"s07","no":7,"d":"S","g":"セキュリティ・ID","svc":"AWS WAF","title":"SQL インジェクションやクロスサイトスクリプティングを防ぐ","q":"Application Load Balancer（ALB）の背後で動く Web アプリケーションが、SQL インジェクションやクロスサイトスクリプティング（XSS）の攻撃を受けている。アプリケーションを改修せずに、これらの攻撃をすぐに防ぎたい。最も適切な方法はどれか。","c":["ALB のセキュリティグループで、攻撃元の IP アドレスからのインバウンドを拒否するルールを追加する。","AWS Shield Standard を有効にする。","AWS WAF のウェブ ACL を ALB に関連付け、SQL インジェクションと XSS 用のマネージドルールを適用する。","Amazon GuardDuty を有効にし、検出結果を通知する。"],"a":[2],"e":["HTTP リクエストの中身を見て SQL インジェクションや XSS をブロックするのは AWS WAF（レイヤー7）。ALB・CloudFront・API Gateway・AppSync などに関連付けられ、AWS マネージドルールですぐに使い始められる。","A：セキュリティグループには拒否ルールを書けない（許可ルールだけ）。IP アドレスの拒否なら WAF の IP セットやネットワーク ACL を使う。","B：Shield Standard は自動で有効になっている DDoS 対策（主にレイヤー3/4）で、アプリケーションの脆弱性を突く攻撃は防げない。","C：正しい。","D：GuardDuty は脅威を検出するサービスで、リクエストをブロックはしない。"]},{"id":"s08","no":8,"d":"S","g":"セキュリティ・ID","svc":"Shield Advanced","title":"DDoS 攻撃への高度な保護と専門チームの支援","q":"オンライン販売サイトが大規模な DDoS 攻撃の標的になっている。攻撃中に AWS の専門チームの支援を受けたい。また、攻撃によってスケールアウトした分の料金の補償も受けたい。どのサービスを使うべきか。","c":["Amazon Inspector","AWS Shield Standard","AWS Firewall Manager だけ","AWS Shield Advanced"],"a":[3],"e":["Shield Advanced は有料の DDoS 対策で、Shield Response Team（SRT）による 24 時間の支援、攻撃の詳細な可視化、DDoS によるスケーリング料金の補償（コスト保護）が付く。","A：Inspector は EC2・コンテナイメージ・Lambda の脆弱性を見つけるサービス。","B：Shield Standard は全利用者に無料で自動適用されるが、SRT の支援やコスト保護はない。","C：Firewall Manager は WAF や Shield Advanced のルールを複数アカウントに一括で配るための管理サービスで、単体では DDoS を防がない。","D：正しい。"]},{"id":"s09","no":9,"d":"S","g":"セキュリティ・ID","svc":"GuardDuty","title":"不審な API 呼び出しや暗号通貨マイニングを検出する","q":"セキュリティチームは、AWS アカウント内の不審な API 呼び出し、侵害された EC2 インスタンスによる暗号通貨マイニング、既知の悪意ある IP アドレスとの通信を、エージェントを入れずに継続的に検出したい。最も適切なサービスはどれか。","c":["Amazon Macie","Amazon GuardDuty","Amazon Inspector","AWS Config"],"a":[1],"e":["GuardDuty は CloudTrail のイベント、VPC フローログ、DNS ログなどを機械学習と脅威インテリジェンスで分析し、脅威を検出する。有効にするだけで使え、エージェントは不要。","A：Macie は S3 の中の個人情報など機密データを見つけるサービス。","B：正しい。","C：Inspector はソフトウェアの脆弱性や意図しないネットワーク到達性を評価するサービス。","D：Config はリソースの設定変更を記録し、規則に合っているかを評価するサービス。"]},{"id":"s10","no":10,"d":"S","g":"セキュリティ・ID","svc":"Macie","title":"S3 に置かれた個人情報を見つける","q":"ある企業は数百の S3 バケットを持っている。クレジットカード番号や氏名・住所などの個人情報（PII）を含むオブジェクトがどこにあるかを自動で見つけ、報告したい。最も適切なサービスはどれか。","c":["AWS Security Hub","Amazon Detective","Amazon Macie","Amazon GuardDuty"],"a":[2],"e":["Macie は機械学習とパターン照合で S3 の機密データ（PII など）を見つける。バケットが公開されていないか、暗号化されているかも評価する。","A：Security Hub は GuardDuty・Macie・Inspector などの検出結果を集約し、ベストプラクティスへの準拠を確認するサービス。自分で PII を探すわけではない。","B：Detective はセキュリティ上の検出結果の原因を調べるための分析サービス。","C：正しい。","D：GuardDuty は脅威の検出で、データの中身は調べない。"]},{"id":"s11","no":11,"d":"S","g":"ネットワーク","svc":"VPC・セキュリティグループ","title":"3層 Web アプリケーションのネットワーク設計","q":"ALB・アプリケーションサーバー（EC2）・Amazon RDS からなる 3 層の Web アプリケーションを VPC に構築する。インターネットからはアプリケーションサーバーとデータベースに直接アクセスできないようにしたい。適切な設計を2つ選べ。","c":["RDS をパブリックアクセス可能にし、ネットワーク ACL で 0.0.0.0/0 からのデータベースポートへの通信を許可する。","EC2 インスタンスをパブリックサブネットに配置し、Elastic IP アドレスを割り当てる。","ALB をパブリックサブネットに、EC2 インスタンスと RDS をプライベートサブネットに配置する。","RDS のセキュリティグループのインバウンドルールで、送信元にアプリケーションサーバーのセキュリティグループを指定する。","すべての層で同じセキュリティグループを使い、インバウンドを 0.0.0.0/0 から許可する。"],"a":[2,3],"e":["インターネットに出すのは ALB だけにし、アプリケーション層とデータ層はプライベートサブネットに置く。セキュリティグループは送信元に別のセキュリティグループを指定でき、IP アドレスが変わっても「アプリケーション層からだけ」と表せる。","A：データベースをインターネットに公開してしまう。","B：アプリケーションサーバーがインターネットから直接到達できるようになる。","C：正しい。","D：正しい。","E：全層が全世界に開いてしまい、最小権限に反する。"]},{"id":"s12","no":12,"d":"S","g":"セキュリティ・ID","svc":"IAM ロール（STS）","title":"別アカウントのリソースへのアクセスを許可する","q":"アカウント A の開発者が、アカウント B の S3 バケットにあるログを読む必要がある。長期の認証情報を増やさずに、アカウント B 側で許可する内容を管理したい。最も適切な方法はどれか。","c":["アカウント B に、読み取り権限を持ち、アカウント A を信頼する IAM ロールを作成する。開発者はアカウント A から `sts:AssumeRole` でそのロールを引き受ける。","アカウント A の開発者の IAM ユーザーに、アカウント B のバケットへの読み取りを許可するポリシーを付けるだけにする。","アカウント B のルートユーザーのパスワードを開発者と共有する。","アカウント B に IAM ユーザーを作成し、アクセスキーを開発者に渡す。"],"a":[0],"e":["クロスアカウントのアクセスは、相手アカウントにロールを作り、信頼ポリシーで引き受けられるアカウント（プリンシパル）を指定するのが基本。引き受けると STS から一時的な認証情報が発行される。","A：正しい。","B：アカウント A 側の許可だけでは足りない。アカウント B 側でもバケットポリシーかロールで許可する必要がある。","C：ルートユーザーの共有は論外。","D：長期のアクセスキーが増え、受け渡しと管理の手間・漏えいのリスクがある。"]},{"id":"s13","no":13,"d":"S","g":"セキュリティ・ID","svc":"Cognito","title":"モバイルアプリの利用者登録と AWS への一時的なアクセス","q":"モバイルアプリに利用者のサインアップ・サインイン機能を付け、Google などのソーシャル ID でもログインできるようにしたい。サインインした利用者には、自分専用の S3 プレフィックスへのアクセスだけを一時的な認証情報で与えたい。最も適切な組み合わせはどれか。","c":["IAM ユーザーを利用者ごとに作成し、アクセスキーをアプリに組み込む。","AWS IAM Identity Center で利用者を管理し、アクセスポータルからサインインさせる。","Amazon Cognito ユーザープールで認証し、Cognito ID プールで一時的な AWS 認証情報を発行する。","API Gateway の API キーを利用者ごとに発行する。"],"a":[2],"e":["Cognito ユーザープールは利用者のディレクトリ（サインアップ・サインイン・ソーシャル連携）、ID プールは認証済みの利用者に IAM ロールの一時的な認証情報を渡す役割。ポリシー変数で利用者ごとのプレフィックスに絞れる。","A：利用者数分の IAM ユーザーは上限や管理の点で不適切で、アプリにキーを埋め込むのは危険。","B：IAM Identity Center は従業員が複数の AWS アカウントや業務アプリにサインインするためのもので、一般の利用者向けではない。","C：正しい。","D：API キーは利用量の識別やスロットリングのためのもので、認証の仕組みではない。"]},{"id":"s14","no":14,"d":"S","g":"ストレージ","svc":"S3 Object Lock","title":"誰にも削除・上書きできない形で7年間保存する","q":"金融機関が取引記録を S3 に保存する。規制により、保存したオブジェクトを 7 年間、ルートユーザーを含め誰も削除・上書きできないようにしなければならない。最も適切な設定はどれか。","c":["S3 Object Lock をガバナンスモードで有効にし、保持期間を 7 年にする。","S3 バージョニングを有効にし、削除を拒否するバケットポリシーを設定する。","MFA Delete を有効にし、MFA デバイスを管理者だけが持つ。","S3 Object Lock をコンプライアンスモードで有効にし、保持期間を 7 年にする。"],"a":[3],"e":["Object Lock は WORM（Write Once Read Many）でオブジェクトを守る。コンプライアンスモードでは保持期間中、ルートユーザーを含め誰も削除・上書きや保持期間の短縮ができない。","A：ガバナンスモードは `s3:BypassGovernanceRetention` の権限を持つユーザーが解除できるので、「誰も」の要件を満たさない。","B：バケットポリシーは権限のある管理者が書き換えられる。","C：MFA Delete は削除に MFA を求めるだけで、MFA を持つ人は削除できる。","D：正しい。"]},{"id":"s15","no":15,"d":"S","g":"管理・ガバナンス","svc":"Systems Manager","title":"SSH のポートを開けずにインスタンスへログインする","q":"プライベートサブネットの EC2 インスタンスに運用担当者がシェルで接続している。現在は踏み台サーバーを置き、SSH キーを配っている。インバウンドのポートを開けず、キーの管理をなくし、操作のログも残したい。最も適切な方法はどれか。","c":["踏み台サーバーのセキュリティグループで、SSH を 0.0.0.0/0 から許可する。","AWS Site-to-Site VPN を張り、担当者ごとに SSH キーを発行する。","各インスタンスに Elastic IP アドレスを割り当て、担当者が直接 SSH 接続する。","AWS Systems Manager Session Manager を使い、インスタンスに SSM エージェントと必要な IAM ロールを設定する。"],"a":[3],"e":["Session Manager は、インスタンス側の SSM エージェントが AWS へ外向きに接続するので、インバウンドのポートも踏み台も SSH キーも要らない。IAM で接続できる人を制御し、セッションのログを S3 や CloudWatch Logs に残せる。プライベートサブネットなら Systems Manager 用の VPC エンドポイントか NAT ゲートウェイが必要。","A：SSH を全世界に開くのは危険で、キーの管理も残る。","B：経路は閉じられるが、キーの管理と操作ログの仕組みは自分で用意する必要がある。","C：インスタンスをインターネットにさらすことになる。","D：正しい。"]},{"id":"s16","no":16,"d":"S","g":"管理・ガバナンス","svc":"AWS Config","title":"SSH を全開放したセキュリティグループを検出して自動で直す","q":"セキュリティ方針では、SSH（22番ポート）を 0.0.0.0/0 から許可するセキュリティグループを禁止している。違反する設定が作られたら検出し、自動で修正したい。最も適切な方法はどれか。","c":["AWS Trusted Advisor のチェック結果を毎週メールで受け取る。","AWS Config のマネージドルールで違反を評価し、Systems Manager Automation による自動修復を設定する。","Amazon Inspector を毎日実行し、レポートを確認して手動で修正する。","VPC フローログを有効にし、22番ポートへの通信を Amazon Athena で分析する。"],"a":[1],"e":["Config はリソースの設定を記録し、ルールに合っているかを評価する。ルールに修復アクション（Systems Manager Automation ドキュメント）を設定すれば、違反を自動で直せる。","A：Trusted Advisor でも検出はできるが、自動修復はなく、検出も即時ではない。","B：正しい。`restricted-ssh` などのマネージドルールが使える。","C：Inspector は脆弱性の評価で、修正は自動化されない。","D：通信の記録は分かるが、設定の違反を検出・修正する仕組みではない。"]},{"id":"s17","no":17,"d":"S","g":"セキュリティ・ID","svc":"ACM","title":"ALB で HTTPS を使い、証明書の更新を自動化する","q":"ALB で公開している Web サイトを HTTPS に対応させる。証明書の発行・更新の手間をなくし、費用も抑えたい。最も適切な方法はどれか。","c":["AWS Certificate Manager（ACM）でパブリック証明書を発行し、ALB の HTTPS リスナーに設定する。DNS 検証を使う。","AWS CloudHSM で鍵を作り、証明書を手動で発行して各 EC2 インスタンスに配る。","商用の認証局から証明書を購入し、毎年 ALB に手動でインポートする。","自己署名の証明書を作成し、IAM にアップロードして ALB で使う。"],"a":[0],"e":["ACM のパブリック証明書は無料で、ALB・CloudFront・API Gateway など統合されたサービスで使う限り自動で更新される。DNS 検証にしておくと、更新時の検証も自動で通る。","A：正しい。","B：手間も費用も大きい。","C：インポートした証明書は自動更新されず、毎年の作業が残る。","D：自己署名の証明書はブラウザに信頼されない。"]},{"id":"s18","no":18,"d":"S","g":"セキュリティ・ID","svc":"IAM（ルートユーザー）","title":"ルートユーザーを守るためにすること","q":"新しく作った AWS アカウントのルートユーザーを保護したい。AWS のベストプラクティスに沿った対策を2つ選べ。","c":["日常の作業には、ルートユーザーではなく IAM Identity Center や IAM のユーザー・ロールを使う。","AWS CLI から操作できるよう、ルートユーザーのアクセスキーを作成して管理者に配る。","チームの全員がルートユーザーのパスワードを知っておき、障害時に誰でも使えるようにする。","ルートユーザーで日常の作業をし、操作を CloudTrail で監視する。","ルートユーザーに MFA を設定する。"],"a":[0,4],"e":["ルートユーザーはすべての権限を持ち、IAM ポリシーで制限できない。MFA で守り、アクセスキーは作らず、日常の作業には使わない。","A：正しい。","B：ルートユーザーのアクセスキーは作らない。既にあれば削除する。","C：資格情報の共有は追跡もできず危険。","D：監視しても、強すぎる権限を日常で使うリスクは減らない。","E：正しい。"]},{"id":"r01","no":19,"d":"R","g":"データベース","svc":"RDS マルチAZ","title":"AZ 障害時に自動でフェイルオーバーするデータベース","q":"Amazon RDS for PostgreSQL を本番環境で使っている。アベイラビリティーゾーン（AZ）の障害が起きても、アプリケーションの接続先を変えずに数分以内に自動で復旧させたい。最も適切な方法はどれか。","c":["RDS のマルチ AZ 配置を有効にする。","インスタンスクラスを大きくし、ストレージを Provisioned IOPS にする。","別の AZ にリードレプリカを作成し、障害時に手動で昇格させる。","自動バックアップを有効にし、障害時に別の AZ へポイントインタイムリカバリする。"],"a":[0],"e":["マルチ AZ 配置では、別の AZ のスタンバイへ同期的に複製され、障害時は自動でフェイルオーバーする。DNS 名（エンドポイント）は変わらないので、アプリケーションの設定変更は要らない。","A：正しい。","B：性能は上がるが、AZ 障害には対応できない。","C：リードレプリカは非同期の複製で、昇格は手動。昇格後はエンドポイントも変わる。","D：復元には時間がかかり、新しいエンドポイントになる。"]},{"id":"r02","no":20,"d":"R","g":"コンピューティング","svc":"Auto Scaling・ALB","title":"AZ 障害に耐える Web 層","q":"1 台の大きな EC2 インスタンスで Web アプリケーションを動かしている。アプリケーションはステートレスである。1 つの AZ が使えなくなってもサービスを続けたい。最も適切な構成はどれか。","c":["1 つの AZ の中で Auto Scaling グループの最小台数を 4 にする。","複数の AZ にまたがる Auto Scaling グループでインスタンスを起動し、Application Load Balancer で振り分ける。ELB のヘルスチェックを有効にする。","インスタンスの EBS スナップショットを毎時取得し、障害時に別の AZ で復元する。","インスタンスに Elastic IP アドレスを割り当て、Route 53 のシンプルルーティングで向ける。"],"a":[1],"e":["高可用性の基本形は、複数 AZ にまたがる Auto Scaling グループ＋ロードバランサー。ヘルスチェックで異常なインスタンスは自動で置き換えられ、AZ 障害時も残りの AZ で処理を続けられる。","A：台数を増やしても、AZ 全体の障害には耐えられない。","B：正しい。","C：復元までサービスが止まる。","D：単一のインスタンスのままで、障害時に切り替わらない。"]},{"id":"r03","no":21,"d":"R","g":"アプリケーション統合","svc":"SQS","title":"アクセスが集中すると注文が失われる","q":"Web 層が注文を受け付け、バックエンドの処理サーバーへ直接送っている。セール時にアクセスが集中すると処理サーバーが追いつかず、注文が失われる。注文を失わずに処理できるようにしたい。最も適切な方法はどれか。","c":["Web 層と処理サーバーの間に Amazon SQS キューを置き、処理サーバーはキューからメッセージを取り出して処理する。キューの長さに応じて処理サーバーをスケールさせる。","Amazon SNS トピックに注文を発行し、処理サーバーが HTTP エンドポイントで受け取る。","処理サーバーのインスタンスタイプを常にセール時に合わせた大きさにする。","Web 層で注文をローカルディスクに一時保存し、処理サーバーが定期的に取りに行く。"],"a":[0],"e":["キューを挟んで疎結合にすると、処理側が追いつかないときもメッセージはキューにたまり、失われない（標準キューの保持期間は最大 14 日）。キューの深さ（ApproximateNumberOfMessagesVisible など）を指標に処理側をスケールできる。","A：正しい。","B：SNS はプッシュ型で、受け手が処理できないときにメッセージをためておく仕組みではない。","C：普段は無駄が大きく、想定を超えるピークでは同じ問題が起きる。","D：Web 層のインスタンスが落ちると注文が失われる。"]},{"id":"r04","no":22,"d":"R","g":"データベース","svc":"Aurora Global Database","title":"リージョン障害に備え、RPO 1秒・RTO 1分程度にする","q":"MySQL 互換のデータベースを使う業務システムがある。リージョン全体の障害に備え、データ損失（RPO）は 1 秒程度、復旧時間（RTO）は 1 分程度にしたい。最も適切な方法はどれか。","c":["AWS Backup で毎日のバックアップを別リージョンへコピーする。","Amazon DynamoDB グローバルテーブルに移行する。","Amazon RDS for MySQL をマルチ AZ 配置にする。","Amazon Aurora MySQL の Aurora Global Database を使い、別リージョンにセカンダリクラスターを置く。"],"a":[3],"e":["Aurora Global Database はストレージ層で別リージョンへ複製し、遅延は通常 1 秒未満。リージョン障害時はセカンダリを 1 分程度で昇格できる。","A：RPO が最大 1 日になり、復元にも時間がかかる。","B：DynamoDB は MySQL 互換ではなく、アプリケーションの作り直しが必要。","C：マルチ AZ は同じリージョン内の対策で、リージョン障害には効かない。","D：正しい。"]},{"id":"r05","no":23,"d":"R","g":"管理・ガバナンス","svc":"災害対策（DR）","title":"コストを抑えた DR 戦略を選ぶ","q":"ある企業が別リージョンに災害対策環境を用意する。データベースは常に別リージョンへ複製しておくが、アプリケーションサーバーは普段は停止しておき、費用を最小にしたい。復旧時間は数十分程度でよい。この方針に当てはまる DR 戦略はどれか。","c":["マルチサイト（アクティブ/アクティブ）","ウォームスタンバイ","バックアップと復元","パイロットライト"],"a":[3],"e":["DR 戦略は費用の安い順に、バックアップと復元 → パイロットライト → ウォームスタンバイ → マルチサイト。パイロットライトは、データなど中核部分だけを常に動かし（種火）、サーバーは災害時に起動する。","A：マルチサイトは両方のリージョンで本番と同じ規模を動かす方式で、最も高い。","B：ウォームスタンバイは縮小した環境を常に動かしておく方式で、パイロットライトより速く復旧できるが費用は高い。","C：バックアップと復元はデータもバックアップから戻すので、RTO・RPO は数時間程度になる。","D：正しい。"]},{"id":"r06","no":24,"d":"R","g":"ネットワーク","svc":"Route 53","title":"障害時に予備のサイトへ自動で切り替える","q":"メインのリージョンで Web アプリケーションを動かしている。メインが応答しなくなったら、別リージョンの S3 に置いたメンテナンス用の静的ページへ、利用者を自動で誘導したい。最も適切な方法はどれか。","c":["Route 53 の加重ルーティングで、メインに 100、静的ページに 0 の重みを設定する。","Route 53 のレイテンシーベースルーティングを使う。","CloudWatch アラームで障害を検知したら、担当者が DNS レコードを手動で書き換える。","Route 53 のフェイルオーバールーティングで、メインをプライマリ、静的ページをセカンダリにし、プライマリにヘルスチェックを関連付ける。"],"a":[3],"e":["フェイルオーバールーティングは、ヘルスチェックでプライマリが異常と判定されるとセカンダリの値を返す。アクティブ/パッシブ構成の基本。","A：重み 0 のレコードは、ほかがすべて異常のときに使われることもあるが、障害時の切り替えを意図した設定ではない。","B：遅延の小さいリージョンへ振り分ける方式で、障害時の切り替えが目的ではない。","C：手動では切り替えが遅れる。","D：正しい。"]},{"id":"r07","no":25,"d":"R","g":"アプリケーション統合","svc":"SQS","title":"同じメッセージが何度も処理される","q":"ワーカーが SQS 標準キューからメッセージを受け取り、1 件あたり約 2 分かけて処理してからメッセージを削除している。同じメッセージが別のワーカーでも処理されることが頻繁に起きている。最も適切な対処はどれか。","c":["ロングポーリングを有効にする。","キューの可視性タイムアウトを、処理時間より長い値（例：3 分）にする。","キューのメッセージ保持期間を 14 日にする。","配信遅延を 2 分に設定する。"],"a":[1],"e":["受け取ったメッセージは、可視性タイムアウト（既定 30 秒）のあいだ他のワーカーから見えなくなる。処理が終わる前にタイムアウトすると、再び見えるようになり別のワーカーが受け取ってしまう。","A：ロングポーリングは空の応答を減らしてコストを下げる設定。","B：正しい。処理が長引くときはワーカーから ChangeMessageVisibility で延長することもできる。","C：保持期間はメッセージを何日残すかで、重複処理とは関係ない。","D：配信遅延はキューに入ってから最初に見えるまでの時間で、重複は防げない。"]},{"id":"r08","no":26,"d":"R","g":"アプリケーション統合","svc":"SQS FIFO","title":"順序を守り、重複なく処理する","q":"銀行口座の入出金イベントをキューで処理する。同じ口座のイベントは発生した順番どおりに処理し、同じイベントを二重に処理してはならない。最も適切なものはどれか。","c":["Amazon Kinesis Data Firehose で S3 に保存してから処理する。","SQS 標準キューを使い、受け取ったワーカーがタイムスタンプで並べ替える。","SQS FIFO キューを使い、メッセージグループ ID に口座番号を指定し、重複排除を有効にする。","Amazon SNS 標準トピックで各ワーカーに配信する。"],"a":[2],"e":["FIFO キューは、同じメッセージグループ ID の中で順番を守り、重複排除 ID（またはコンテンツベースの重複排除）で 5 分間の重複送信を取り除く。口座番号をグループにすれば、口座ごとの順序を守りつつ口座間は並列に処理できる。","A：Firehose は配信用のサービスで、イベントを順番に処理する仕組みではない。","B：標準キューは順序を保証せず、少なくとも 1 回の配信なので重複もありうる。","C：正しい。","D：SNS 標準トピックも順序と重複なしを保証しない（SNS にも FIFO トピックはある）。"]},{"id":"r09","no":27,"d":"R","g":"ストレージ","svc":"EFS","title":"複数 AZ の Linux インスタンスでファイルを共有する","q":"複数の AZ に分散した Linux の EC2 インスタンスが、同じファイル群を同時に読み書きする必要がある。容量は増え続けるが、容量の管理はしたくない。最も適切なストレージはどれか。","c":["EBS ボリュームのマルチアタッチ","インスタンスストア","Amazon EFS","Amazon FSx for Windows File Server"],"a":[2],"e":["EFS は NFS でマウントできるフルマネージドのファイルシステムで、複数 AZ の多数のインスタンスから同時に使える。容量は自動で増減する。","A：マルチアタッチは io1/io2 ボリュームを同じ AZ の複数インスタンスにつなぐ機能で、AZ をまたげない。","B：インスタンスストアは一時的なストレージで、インスタンス間で共有できない。","C：正しい。","D：FSx for Windows File Server は SMB を使う Windows 向け。Linux からの共有なら EFS が基本。"]},{"id":"r10","no":28,"d":"R","g":"アプリケーション統合","svc":"SNS・SQS","title":"1つのイベントを複数のシステムに確実に届ける","q":"注文が確定したら、在庫・配送・分析の 3 つのシステムがそれぞれ独立に処理する。どれかのシステムが一時的に止まっても、そのシステム宛てのイベントが失われないようにしたい。最も適切な構成はどれか。","c":["1 つの SQS キューに入れ、3 つのシステムが同じキューから受け取る。","SNS トピックから 3 つのシステムの HTTP エンドポイントへ直接配信する。","注文システムが 3 つのシステムの API を順番に同期で呼び出す。","SNS トピックに発行し、システムごとの SQS キューをトピックにサブスクライブする（ファンアウト）。"],"a":[3],"e":["SNS＋SQS のファンアウトでは、1 回の発行が各キューに複製される。各システムは自分のキューから自分のペースで処理でき、止まっている間もメッセージはキューに残る。","A：1 つのキューのメッセージは 1 つの受け手が処理すると削除されるので、3 システムすべてには届かない。","B：受け手が止まっていると再試行の後に配信を諦めることがある。キューを挟む方が確実。","C：どれかが止まると注文処理全体が失敗する、密結合の構成。","D：正しい。"]},{"id":"r11","no":29,"d":"R","g":"アプリケーション統合","svc":"Step Functions","title":"再試行や承認待ちを含む複数ステップの処理","q":"申込みの処理は、与信チェック、担当者の承認待ち（最大数日）、契約書の作成、通知の 4 ステップからなる。各ステップは Lambda 関数で実装済みで、失敗したステップだけを再試行したい。処理の状態を見える化し、コードでの管理を減らしたい。最も適切な方法はどれか。","c":["各ステップの間に SQS キューを置き、cron で状態を確認する。","1 つの Lambda 関数からほかの関数を順番に呼び出し、承認が来るまでループで待つ。","AWS Step Functions のステートマシンで各ステップをつなぎ、再試行とエラー処理を定義する。承認はタスクトークンで待つ。","EC2 インスタンス上でワークフローエンジンを自前で動かす。"],"a":[2],"e":["Step Functions は複数ステップの処理（ワークフロー）を状態遷移として定義し、ステップごとの再試行・キャッチ・分岐・並列を宣言的に書ける。標準ワークフローは最長 1 年動けるので、人の承認待ちにも向いている。","A：状態の管理を自分で作ることになる。","B：Lambda の実行時間は最大 15 分で、数日の承認待ちはできない。","C：正しい。","D：運用の手間が大きい。"]},{"id":"r12","no":30,"d":"R","g":"データベース","svc":"ElastiCache・DynamoDB","title":"インスタンスが入れ替わってもログイン状態を保つ","q":"Auto Scaling グループの EC2 インスタンスで動く Web アプリケーションが、セッション情報を各インスタンスのメモリに保存している。スケールインや障害でインスタンスが入れ替わると、利用者がログアウトされてしまう。この問題を解消する方法を2つ選べ。","c":["セッション情報を各インスタンスのインスタンスストアに保存する。","セッション情報を各インスタンスのルート EBS ボリュームに保存する。","セッション情報を Amazon DynamoDB のテーブルに保存する。","インスタンスタイプを大きくして、インスタンスが落ちにくくする。","セッション情報を Amazon ElastiCache（Redis OSS 互換）に保存する。"],"a":[2,4],"e":["セッションのような状態をインスタンスの外（共有のデータストア）に出すと、Web 層をステートレスにでき、どのインスタンスでもリクエストを処理できる。","A：インスタンスストアはインスタンスと一緒に消え、ほかのインスタンスからも読めない。","B：EBS も通常 1 つのインスタンスにしかつながらず、終了時に削除される。","C：正しい。TTL で期限切れのセッションを自動で消せる。","D：入れ替わりは避けられず、根本的な解決にならない。","E：正しい。インメモリで高速。"]},{"id":"r13","no":31,"d":"R","g":"ストレージ","svc":"AWS Backup","title":"複数のサービスのバックアップを一元管理する","q":"EC2（EBS）、RDS、DynamoDB、EFS のバックアップを、サービスごとにばらばらに設定している。バックアップの頻度と保持期間をポリシーで一元管理し、別リージョンへのコピーも自動化したい。最も適切な方法はどれか。","c":["サービスごとに Lambda 関数を作り、EventBridge のスケジュールで実行する。","AWS Backup のバックアッププランを作り、タグでリソースを割り当てる。別リージョンへのコピーをルールに設定する。","すべてのデータを S3 にエクスポートし、S3 のレプリケーションで別リージョンにコピーする。","Amazon Data Lifecycle Manager だけを使う。"],"a":[1],"e":["AWS Backup は多くのサービスのバックアップを、バックアッププラン（頻度・保持期間・コピー先）で一元管理できる。Organizations と組み合わせて複数アカウントに配ることもでき、Backup Vault Lock で削除も防げる。","A：自前の仕組みは管理の手間が大きい。","B：正しい。","C：サービスごとにエクスポートの仕組みが要り、復元も面倒。","D：Data Lifecycle Manager は EBS スナップショットと EBS-backed AMI のためのもので、RDS などは対象外。"]},{"id":"r14","no":32,"d":"R","g":"ストレージ","svc":"S3 レプリケーション","title":"S3 のクロスリージョンレプリケーションの前提","q":"災害対策として、東京リージョンの S3 バケットに追加されたオブジェクトを大阪リージョンのバケットへ自動でコピーしたい。S3 のクロスリージョンレプリケーション（CRR）を設定するために必要なものを2つ選べ。","c":["コピー元とコピー先の両方のバケットでバージョニングを有効にする。","コピー元とコピー先のバケットを同じストレージクラスにする。","コピー元とコピー先のバケットを同じ AWS アカウントにする。","S3 がオブジェクトを複製するための IAM ロールを用意する。","S3 Transfer Acceleration を有効にする。"],"a":[0,3],"e":["レプリケーションには、両方のバケットのバージョニングと、S3 が代わりに読み書きするための IAM ロールが必要。設定後に追加されたオブジェクトが対象で、既存のオブジェクトは S3 バッチレプリケーションでコピーする。","A：正しい。","B：コピー先では別のストレージクラスを指定できる。","C：別のアカウントのバケットにもレプリケーションできる。","D：正しい。","E：Transfer Acceleration は利用者から S3 へのアップロードを速くする機能で、レプリケーションには不要。"]},{"id":"r15","no":33,"d":"R","g":"ネットワーク","svc":"Direct Connect・VPN","title":"オンプレミスとの専用線に予備の経路を用意する","q":"オンプレミスのデータセンターと VPC を AWS Direct Connect の 1 回線でつないでいる。回線の障害に備えて予備の経路を用意したいが、費用はできるだけ抑えたい。最も適切な方法はどれか。","c":["同じ Direct Connect ロケーションに、もう 1 本 Direct Connect 回線を追加する。","Direct Connect の帯域を 2 倍にする。","VPC ピアリングを設定する。","AWS Site-to-Site VPN を予備の経路として設定し、Direct Connect が使えないときに VPN 経由で通信する。"],"a":[3],"e":["コストを抑えた冗長化では、インターネット経由の Site-to-Site VPN を Direct Connect の予備にするのが定番。BGP で Direct Connect の経路を優先させる。最大の耐障害性が必要なら、別々のロケーションに複数の Direct Connect 回線を用意する。","A：冗長にはなるが費用が高く、同じロケーションの障害には耐えられない。","B：回線が 1 本のままなので冗長にならない。","C：VPC ピアリングは VPC どうしをつなぐもので、オンプレミスとの接続には使えない。","D：正しい。"]},{"id":"r16","no":34,"d":"R","g":"コンピューティング","svc":"ECS on Fargate","title":"サーバーを管理せずにコンテナを動かす","q":"コンテナ化した Web アプリケーションを AWS で動かす。EC2 インスタンスのパッチ適用や容量の管理をしたくない。複数の AZ でタスクを動かし、負荷に応じて自動でスケールさせたい。最も適切な方法はどれか。","c":["Amazon ECS を EC2 起動タイプで使い、コンテナインスタンスを自分で管理する。","Amazon ECS のサービスを AWS Fargate で起動し、複数 AZ のサブネットを指定してサービスの Auto Scaling を設定する。","Amazon Lightsail のインスタンスでコンテナを動かす。","EC2 インスタンスに Docker を入れ、手動でコンテナを起動する。"],"a":[1],"e":["Fargate はコンテナ向けのサーバーレスなコンピューティング。インスタンスの管理が要らず、タスク単位で課金される。ECS サービスは指定したサブネット（複数 AZ）にタスクを分散し、異常なタスクを置き換える。","A：EC2 起動タイプはインスタンスの管理が必要。","B：正しい。Kubernetes を使いたいなら EKS on Fargate もある。","C：Lightsail は小規模向けで、要件の自動スケールや管理の軽減に合わない。","D：インスタンスの管理もコンテナの再起動も自分で行うことになる。"]},{"id":"p01","no":35,"d":"P","g":"データベース","svc":"RDS リードレプリカ","title":"読み取りが多く RDS が遅い","q":"レポート画面のアクセスが増え、Amazon RDS for MySQL の CPU 使用率が高くなっている。処理の大半は読み取りのクエリで、多少古いデータでも問題ない。アプリケーションの変更を最小限にして性能を上げる方法として、最も適切なものはどれか。","c":["マルチ AZ 配置を有効にし、スタンバイに読み取りを振り分ける。","ストレージを Provisioned IOPS に変更する。","自動バックアップの保持期間を短くする。","リードレプリカを作成し、レポート画面の読み取りクエリをリードレプリカのエンドポイントへ向ける。"],"a":[3],"e":["読み取りが多い負荷は、リードレプリカに逃がすのが基本。非同期の複製なのでわずかに遅れることがあるが、問題文では許容されている。","A：マルチ AZ（インスタンス配置）のスタンバイは読み取りに使えない。可用性のための仕組み。","B：ボトルネックは CPU で、ストレージの IOPS ではない。","C：性能には関係しない。","D：正しい。"]},{"id":"p02","no":36,"d":"P","g":"データベース","svc":"DynamoDB DAX","title":"DynamoDB の読み取りをマイクロ秒にする","q":"ゲームのランキング情報を Amazon DynamoDB から読んでいる。読み取りが非常に多く、応答時間をミリ秒からマイクロ秒に縮めたい。アプリケーションの変更はできるだけ少なくしたい。最も適切な方法はどれか。","c":["DynamoDB Accelerator（DAX）クラスターを作成し、DAX クライアントから読み取る。","読み込みキャパシティーユニットを 2 倍にする。","DynamoDB Streams を有効にする。","テーブルにグローバルセカンダリインデックスを追加する。"],"a":[0],"e":["DAX は DynamoDB 専用のインメモリキャッシュで、読み取りをマイクロ秒単位にする。DynamoDB と互換の API を持つので、クライアントを差し替えるだけで使える。","A：正しい。","B：スロットリングは減るが、1 回の読み取りの速さはミリ秒のまま。","C：Streams はテーブルの変更を流す機能。","D：インデックスは別のキーで検索するためのもので、応答時間をマイクロ秒にはしない。"]},{"id":"p03","no":37,"d":"P","g":"ネットワーク","svc":"CloudFront","title":"世界中の利用者に画像や動画を速く届ける","q":"東京リージョンの S3 に置いた画像・動画を、世界中の利用者に配信している。海外の利用者から表示が遅いという苦情がある。最も適切な対策はどれか。","c":["S3 Transfer Acceleration を有効にする。","各大陸のリージョンに S3 バケットを作り、利用者に近いバケットの URL を手動で案内する。","Amazon CloudFront のディストリビューションを作成し、S3 バケットをオリジンにする。","S3 のストレージクラスを S3 Express One Zone に変更する。"],"a":[2],"e":["CloudFront は世界中のエッジロケーションでコンテンツをキャッシュし、利用者に近い場所から配信する。オリジンの負荷も下がり、S3 からのデータ転送料金も通常は下がる。","A：Transfer Acceleration は主にアップロード（S3 への転送）を速くする機能。配信には CloudFront を使う。","B：管理の手間が大きく、利用者に近い場所を自動で選べない。","C：正しい。","D：S3 Express One Zone は同じ AZ のコンピューティングから使う低レイテンシーのストレージで、遠くの利用者には効かない。"]},{"id":"p04","no":38,"d":"P","g":"ネットワーク","svc":"Global Accelerator","title":"UDP を使うゲームを固定 IP で世界に提供する","q":"オンラインゲームのサーバーが UDP で通信し、複数のリージョンで動いている。世界中のプレイヤーの通信遅延を減らしたい。また、ファイアウォールの許可リストに登録するため、固定の IP アドレスで公開したい。最も適切なサービスはどれか。","c":["Application Load Balancer","Route 53 のレイテンシーベースルーティング","AWS Global Accelerator","Amazon CloudFront"],"a":[2],"e":["Global Accelerator は 2 つの固定のエニーキャスト IP アドレスを提供し、利用者の通信を最寄りのエッジから AWS のバックボーンに乗せて、最適なリージョンのエンドポイントへ届ける。TCP と UDP に対応し、リージョンの障害時も素早く切り替わる。","A：ALB は HTTP/HTTPS 向けで UDP を扱えず、IP アドレスも固定ではない。","B：DNS で近いリージョンを返すだけで、固定 IP にはならず、通信経路も速くならない。","C：正しい。","D：CloudFront は HTTP/HTTPS のコンテンツ配信で、UDP のゲーム通信には使えず、固定 IP もない。"]},{"id":"p05","no":39,"d":"P","g":"ストレージ","svc":"S3 Transfer Acceleration","title":"遠くの拠点から大きなファイルを速くアップロードする","q":"世界各地の拠点から、数 GB の動画ファイルを米国リージョンの S3 バケットへアップロードしている。遠い拠点ほどアップロードに時間がかかる。最も適切な改善策はどれか。","c":["S3 Transfer Acceleration を有効にし、マルチパートアップロードを使う。","S3 バケットのバージョニングを有効にする。","各拠点に NAT ゲートウェイを置く。","S3 のストレージクラスを S3 Standard-IA に変更する。"],"a":[0],"e":["Transfer Acceleration は、利用者に近い CloudFront のエッジでデータを受け取り、AWS のネットワークで S3 まで運ぶ。大きなファイルはマルチパートアップロードで分割して並列に送ると、さらに速く、失敗時の再送も一部で済む（100 MB を超えるファイルで推奨）。","A：正しい。","B：バージョニングは誤削除への備えで、転送速度とは関係ない。","C：NAT ゲートウェイは VPC 内のリソースのための機能で、拠点からの転送は速くならない。","D：ストレージクラスは保存の料金と取り出しの条件の違いで、転送速度は変わらない。"]},{"id":"p06","no":40,"d":"P","g":"ストレージ","svc":"EBS","title":"高い IOPS が必要なデータベースのボリューム","q":"EC2 インスタンスで動くリレーショナルデータベースが、1 ボリュームあたり 80,000 IOPS を安定して必要としている。最も適切な EBS ボリュームタイプはどれか。","c":["スループット最適化 HDD（st1）","Provisioned IOPS SSD（io2 Block Express）","Cold HDD（sc1）","汎用 SSD（gp3）"],"a":[1],"e":["io2 Block Express は 1 ボリュームあたり最大 256,000 IOPS まで設定でき、低い遅延を安定して出せる。I/O の多いデータベース向け。","A：st1 は大きなファイルを順番に読み書きする処理（ログ処理・ビッグデータ）向けの HDD で、ランダムな I/O は苦手。起動ボリュームにもできない。","B：正しい。","C：sc1 はアクセスの少ないデータ向けの最も安い HDD。","D：gp3 の上限は 1 ボリュームあたり 16,000 IOPS で、要件に足りない。"]},{"id":"p07","no":41,"d":"P","g":"コンピューティング","svc":"プレイスメントグループ","title":"ノード間の通信が多い HPC の配置","q":"流体シミュレーションの HPC ジョブを複数の EC2 インスタンスで実行する。ノード間で頻繁に通信し、低い遅延と高いネットワークスループットが必要である。最も適切な配置はどれか。","c":["クラスタープレイスメントグループ","分散（スプレッド）プレイスメントグループ","複数の AZ に分けて起動する","パーティションプレイスメントグループ"],"a":[0],"e":["クラスタープレイスメントグループは、同じ AZ の中でインスタンスを物理的に近くに配置し、ノード間の遅延を小さく、帯域を大きくする。HPC など密に結合した処理向け。Elastic Fabric Adapter（EFA）を組み合わせることも多い。","A：正しい。","B：分散は、インスタンスを別々のハードウェアに置いて同時故障を避ける配置で、遅延は小さくならない。","C：AZ をまたぐと通信の遅延が増える。","D：パーティションは HDFS・Cassandra など大規模な分散システムで、ラックの故障の影響を区切るための配置。"]},{"id":"p08","no":42,"d":"P","g":"分析","svc":"Kinesis Data Streams","title":"クリックストリームを複数のアプリで同時に処理する","q":"Web サイトのクリックストリームを毎秒数万件受け取り、リアルタイムの不正検知と、ダッシュボード用の集計の 2 つのアプリケーションで同時に処理したい。障害時には過去 24 時間分のデータを読み直せるようにしたい。最も適切なサービスはどれか。","c":["Amazon Kinesis Data Streams","Amazon SQS 標準キュー","Amazon Data Firehose","Amazon SNS"],"a":[0],"e":["Kinesis Data Streams は、順序つきのストリームにデータをため（既定 24 時間、最長 365 日）、複数のコンシューマーがそれぞれの位置から同時に読める。読み直し（リプレイ）もできる。","A：正しい。","B：SQS は 1 件を 1 つの受け手が処理する用途で、複数アプリで同じデータを読むことや読み直しには向かない。","C：Firehose は S3 や Redshift などへ配信するためのサービスで、複数のアプリケーションが独自に読み直す用途には向かない。","D：SNS はデータをためないので、読み直せない。"]},{"id":"p09","no":43,"d":"P","g":"分析","svc":"Data Firehose","title":"ストリームデータを変換して S3 へ届ける","q":"IoT 機器から送られてくる JSON のデータを、ほぼリアルタイムに S3 に保存し、後で分析しやすいよう Apache Parquet 形式に変換したい。サーバーやコードの管理はできるだけしたくない。最も適切なサービスはどれか。","c":["Amazon SQS","AWS Glue のクローラー","Amazon Data Firehose（旧 Kinesis Data Firehose）","EC2 インスタンスで変換プログラムを常時動かす"],"a":[2],"e":["Firehose はストリームデータを受け取り、バッファリングして S3・Redshift・OpenSearch などへ届けるフルマネージドのサービス。JSON から Parquet・ORC への形式変換や、Lambda によるデータ変換も設定できる。","A：SQS はメッセージキューで、S3 への配信や形式の変換はできない。","B：クローラーはデータのスキーマを調べて Data Catalog に登録するもので、データを受け取って保存はしない。","C：正しい。","D：管理の手間が大きい。"]},{"id":"p10","no":44,"d":"P","g":"分析","svc":"Athena","title":"S3 のログを SQL でその場で調べる","q":"S3 に保存された CloudFront のアクセスログを、ときどき SQL で調べたい。分析用のサーバーやクラスターは用意したくない。最も適切なサービスはどれか。","c":["Amazon RDS for PostgreSQL にログを取り込む","Amazon EMR のクラスター","Amazon Athena","Amazon Redshift のプロビジョニングされたクラスター"],"a":[2],"e":["Athena は S3 上のデータに対して標準 SQL でクエリを実行できるサーバーレスのサービス。スキャンしたデータ量で課金されるので、Parquet などの列形式やパーティション分割で料金を下げられる。","A：取り込みの手間とデータベースの管理が必要。","B：EMR もクラスターの管理が必要。","C：正しい。","D：常時動くクラスターが必要で、ときどきの分析には過剰。"]},{"id":"p11","no":45,"d":"P","g":"データベース","svc":"DynamoDB","title":"予測できない急なアクセスでスロットリングが起きる","q":"新サービスの DynamoDB テーブルで、アクセス量が予測できず、急に数十倍になることがある。プロビジョンドキャパシティーで運用しているが、急増時にスロットリングが起きる。キャパシティーの計画をせずに対応したい。最も適切な方法はどれか。","c":["読み込み・書き込みキャパシティーをピークに合わせて常に高く設定する。","テーブルのキャパシティーモードをオンデマンドに変更する。","DynamoDB Streams を有効にする。","テーブルを複数に分割し、アプリケーションで振り分ける。"],"a":[1],"e":["オンデマンドモードは、リクエスト数に応じて自動で処理能力が増減し、リクエスト単位で課金される。トラフィックが予測できないワークロード向け。予測できて安定しているならプロビジョンド（＋Auto Scaling）の方が安くなることが多い。","A：普段は無駄な料金がかかる。","B：正しい。","C：Streams は変更データを流す機能で、処理能力は増えない。","D：アプリケーションが複雑になり、根本的な対策にならない。"]},{"id":"p12","no":46,"d":"P","g":"ネットワーク","svc":"NLB","title":"固定 IP と非常に高い性能が必要な TCP の負荷分散","q":"金融取引のシステムが独自の TCP プロトコルで通信する。毎秒数百万のリクエストを低い遅延で処理し、取引先のファイアウォールに登録するため AZ ごとに固定の IP アドレスが必要である。最も適切なロードバランサーはどれか。","c":["Gateway Load Balancer","Network Load Balancer","Application Load Balancer","Classic Load Balancer"],"a":[1],"e":["NLB はレイヤー4（TCP・UDP・TLS）のロードバランサーで、毎秒数百万リクエストを低遅延で処理できる。AZ ごとに固定の IP アドレス（Elastic IP も指定可）を持てる。","A：GWLB はファイアウォールなどの仮想アプライアンスへ通信を通すためのもの。","B：正しい。","C：ALB はレイヤー7（HTTP/HTTPS）向けで、独自の TCP プロトコルは扱えず、IP アドレスも固定ではない。","D：旧世代のロードバランサーで、新しく使うことは推奨されていない。"]},{"id":"p13","no":47,"d":"P","g":"コンピューティング","svc":"Lambda","title":"Lambda のコールドスタートで応答が遅れる","q":"API Gateway と AWS Lambda で作った API が、しばらく呼ばれなかった後の最初のリクエストだけ数秒遅くなる。朝 9 時の始業時にアクセスが集中し、この遅れが問題になっている。最も適切な対策はどれか。","c":["予約された同時実行を 0 に設定する。","Lambda 関数を VPC に接続する。","Lambda 関数のタイムアウトを 15 分に延ばす。","Lambda 関数にプロビジョニングされた同時実行を設定し、Application Auto Scaling のスケジュールで始業前に増やす。"],"a":[3],"e":["プロビジョニングされた同時実行は、指定した数の実行環境を事前に初期化しておき、コールドスタートをなくす。時間帯によって必要数が変わるなら、スケジュールで増減させられる。","A：予約された同時実行を 0 にすると関数が呼び出せなくなる。","B：VPC 接続は遅れの対策にならない。","C：タイムアウトは処理の上限時間で、起動の遅れは変わらない。","D：正しい。Java なら SnapStart も選択肢になる。"]},{"id":"p14","no":48,"d":"P","g":"データベース","svc":"Aurora","title":"Aurora の読み取り性能を負荷に合わせて伸ばす","q":"Amazon Aurora MySQL を使うアプリケーションで、昼間だけ読み取りのクエリが急増する。読み取りの性能を負荷に応じて自動で伸ばしたい。適切なものを2つ選べ。","c":["ライターインスタンスのインスタンスクラスだけを大きくする。","自動バックアップを無効にする。","Aurora Auto Scaling で、CPU 使用率などに応じて Aurora レプリカの数を自動で増減させる。","マルチ AZ のスタンバイインスタンスに読み取りを振り分ける。","アプリケーションの読み取りクエリをクラスターのリーダーエンドポイントへ向ける。"],"a":[2,4],"e":["Aurora のレプリカは最大 15 台まで追加でき、Aurora Auto Scaling で負荷に応じて増減させられる。リーダーエンドポイントは、レプリカに接続を分散する。","A：書き込みのインスタンスを大きくしても、読み取りの負荷を分散できず、夜間は無駄になる。","B：性能はほとんど変わらず、データ保護を失う。","C：正しい。","D：Aurora ではレプリカがフェイルオーバー先を兼ねるので、読み取りに使えない「スタンバイ」という考え方はない。読み取りはリーダーエンドポイント経由でレプリカに送る。","E：正しい。"]},{"id":"c01","no":49,"d":"C","g":"コンピューティング","svc":"Savings Plans","title":"今後3年間ずっと動かすが、インスタンスの種類は変えたい","q":"ある企業は、EC2 で常時動くワークロードを今後 3 年間使い続ける。途中でインスタンスファミリーやリージョンを変えたり、一部を AWS Fargate や Lambda に移したりする可能性がある。柔軟性を保ちながら料金を下げる方法として、最も適切なものはどれか。","c":["Compute Savings Plans を 3 年で購入する。","スポットインスタンスで動かす。","オンデマンドインスタンスのまま使う。","Standard リザーブドインスタンスを 3 年で購入する。"],"a":[0],"e":["Compute Savings Plans は、1 時間あたりの利用金額を 1 年か 3 年で約束する割引で、インスタンスファミリー・サイズ・リージョン・OS を問わず、Fargate と Lambda にも適用される。","A：正しい。","B：スポットは中断されることがあり、常時動かす必要のあるワークロードには向かない。","C：最も高い。","D：Standard RI は割引が大きいが、インスタンスファミリーやリージョンを変えられない（Convertible RI でも Fargate・Lambda には使えない）。"]},{"id":"c02","no":50,"d":"C","g":"コンピューティング","svc":"スポットインスタンス","title":"中断されてもよいバッチ処理を安く動かす","q":"毎晩、数百本の画像変換ジョブを実行する。ジョブは途中で止まっても再実行でき、朝までに終わればよい。費用を最も抑えられる EC2 の購入方法はどれか。","c":["Dedicated Hosts","1 年の Standard リザーブドインスタンス","オンデマンドインスタンス","スポットインスタンス"],"a":[3],"e":["スポットインスタンスは AWS の余っている容量を使い、オンデマンドより最大 90% 安い。2 分前の通知で中断されることがあるので、中断に耐えられる処理（バッチ、CI、ステートレスな処理など）に使う。","A：Dedicated Hosts はライセンスやコンプライアンスのために物理サーバーを専有する方式で、高い。","B：毎晩だけ動く処理に 1 年分の予約をすると、昼間は無駄になる。","C：割引がない。","D：正しい。"]},{"id":"c03","no":51,"d":"C","g":"ストレージ","svc":"S3 Intelligent-Tiering","title":"アクセスの頻度が読めないデータの保存料金を下げる","q":"データ分析基盤の S3 バケットに数百 TB のデータがある。どのデータがどのくらい読まれるかは日によって大きく変わり、予測できない。取り出しの手数料をかけずに、保存料金を自動で最適化したい。最も適切なストレージクラスはどれか。","c":["S3 Standard-IA","S3 Glacier Flexible Retrieval","S3 Intelligent-Tiering","S3 Standard"],"a":[2],"e":["Intelligent-Tiering は、オブジェクトごとのアクセス状況を見て、自動で安い階層へ移し、アクセスされたら高頻度の階層へ戻す。取り出し料金はかからない（少額の監視料金がかかる）。アクセスのパターンが不明・変化するデータ向け。","A：保存料金は安いが、取り出しに料金がかかり、よく読まれるデータでは逆に高くなる。","B：取り出しに数分〜数時間かかり、分析基盤の日常の読み取りには向かない。","C：正しい。","D：アクセスの少ないデータにも高い保存料金がかかる。"]},{"id":"c04","no":52,"d":"C","g":"ストレージ","svc":"S3 Glacier Deep Archive","title":"年に1回読むかどうかのデータを最も安く保管する","q":"法律で 10 年間の保存が義務付けられた書類のスキャンデータを保管する。監査で年に 1 回読むかどうかで、取り出しは 48 時間以内にできればよい。保存料金を最も安くできるストレージクラスはどれか。","c":["S3 Glacier Deep Archive","S3 Glacier Instant Retrieval","S3 One Zone-IA","S3 Standard-IA"],"a":[0],"e":["Glacier Deep Archive は S3 で最も保存料金が安いクラス。取り出しは標準で 12 時間以内、大量取り出しで 48 時間以内。めったに読まない長期保管向け。","A：正しい。","B：Instant Retrieval はミリ秒で取り出せる分、Deep Archive より保存料金が高い。四半期に 1 回程度読むデータ向け。","C：1 つの AZ にしか保存されず、Deep Archive より高い。","D：すぐ取り出せるが、保存料金は Deep Archive よりずっと高い。"]},{"id":"c05","no":53,"d":"C","g":"ストレージ","svc":"S3 ライフサイクル","title":"30日後にアクセスが減り、1年後に削除するデータ","q":"アプリケーションのログを S3 に保存している。作成から 30 日間はよく読まれるが、その後は月に数回しか読まれない。ただし読むときはすぐに（ミリ秒で）取り出す必要があり、AZ の障害でも失われてはならない。1 年たったら削除してよい。費用を最も抑える設定はどれか。","c":["ライフサイクルルールで 30 日後に S3 Standard-IA へ移行し、365 日後に削除する。","ライフサイクルルールで 30 日後に S3 One Zone-IA へ移行し、365 日後に削除する。","すべて S3 Standard のまま保存し、1 年後に手動で削除する。","ライフサイクルルールで 30 日後に S3 Glacier Deep Archive へ移行し、365 日後に削除する。"],"a":[0],"e":["Standard-IA はアクセスが少ないがすぐに取り出したいデータ向けで、複数の AZ に保存される。ライフサイクルルールで移行と削除（有効期限）を自動化できる。","A：正しい。","B：One Zone-IA は 1 つの AZ にしか保存されず、AZ の障害で失われる可能性がある。再作成できるデータ向け。","C：移行しない分、料金が高い。削除も手作業になる。","D：Deep Archive は取り出しに時間がかかり、すぐに読めない。"]},{"id":"c06","no":54,"d":"C","g":"ネットワーク","svc":"VPC エンドポイント","title":"NAT ゲートウェイの料金が高い原因と対策","q":"プライベートサブネットの EC2 インスタンスが Amazon DynamoDB へ大量の読み書きをしており、NAT ゲートウェイのデータ処理料金が月額の大部分を占めている。料金を下げる最も適切な方法はどれか。","c":["NAT ゲートウェイを各 AZ に追加する。","NAT ゲートウェイを NAT インスタンスに置き換える。","DynamoDB のゲートウェイ VPC エンドポイントを作成し、プライベートサブネットのルートテーブルに関連付ける。","EC2 インスタンスをパブリックサブネットへ移す。"],"a":[2],"e":["S3 と DynamoDB へのアクセスは、無料のゲートウェイエンドポイントを使えば NAT ゲートウェイを通らなくなり、データ処理料金がかからない。","A：AZ ごとに置くのは可用性の対策で、処理料金は減らない。","B：管理の手間が増え、可用性も下がる。根本的な対策ではない。","C：正しい。","D：インスタンスをインターネットにさらすことになり、セキュリティ上望ましくない。"]},{"id":"c07","no":55,"d":"C","g":"管理・ガバナンス","svc":"コスト配分タグ","title":"部門ごとに AWS の費用を分ける","q":"1 つの AWS アカウントを複数の部門で使っている。部門ごとの費用を毎月集計し、どの部門がいくら使ったかを可視化したい。最も適切な方法はどれか。","c":["部門ごとに IAM ユーザーを作り、CloudTrail のログから費用を計算する。","リソースに部門名のタグを付けてコスト配分タグとして有効にし、AWS Cost Explorer でタグごとに集計する。","AWS Trusted Advisor のコスト最適化のチェックを確認する。","CloudWatch の請求アラームを部門ごとに作成する。"],"a":[1],"e":["コスト配分タグを有効にすると、請求データをタグの値で分けられ、Cost Explorer や Cost and Usage Report で部門別に集計できる。アカウントを部門ごとに分け、Organizations の一括請求で見る方法もある。","A：CloudTrail は API 操作の記録で、費用の情報は含まない。","B：正しい。","C：Trusted Advisor は使われていないリソースなどの改善点を示すもので、部門別の集計はできない。","D：請求アラームはアカウント全体の請求額に対するもので、部門別には分けられない。"]},{"id":"c08","no":56,"d":"C","g":"管理・ガバナンス","svc":"AWS Budgets","title":"月の予算を超えそうになったら知らせる","q":"開発チームの AWS の利用料金が、月の予算 50 万円を超えそうになったら、その時点でメールと Slack に通知したい。実績だけでなく、月末の予測額が予算を超えた場合にも通知したい。最も適切な方法はどれか。","c":["AWS Compute Optimizer を有効にする。","AWS Budgets でコスト予算を作り、実績と予測のしきい値でアラートを設定する。","AWS Trusted Advisor のチェックを毎週確認する。","AWS Cost Explorer の画面を毎日確認する。"],"a":[1],"e":["AWS Budgets は、コストや使用量の予算に対し、実績または予測がしきい値を超えたときに通知できる。SNS を通じて Slack（Amazon Q Developer in chat applications 経由）などにも送れ、予算アクションで操作を自動化することもできる。","A：Compute Optimizer はインスタンスなどの適切なサイズを提案するサービス。","B：正しい。","C：予算に対する通知の機能はない。","D：手作業で、超えそうなときに自動では知らせてくれない。"]},{"id":"c09","no":57,"d":"C","g":"管理・ガバナンス","svc":"Compute Optimizer","title":"大きすぎるインスタンスを見つけて適切なサイズにする","q":"数百台の EC2 インスタンスのうち、CPU やメモリをほとんど使っていないものが多いと思われる。実際の使用状況にもとづいて、適切なインスタンスタイプとサイズの提案を受けたい。最も適切なサービスはどれか。","c":["Amazon Inspector","AWS Compute Optimizer","AWS Budgets","AWS Cost and Usage Report"],"a":[1],"e":["Compute Optimizer は CloudWatch のメトリクスを機械学習で分析し、EC2・Auto Scaling グループ・EBS・Lambda・ECS on Fargate などの適切なサイズ（ライトサイジング）を提案する。メモリの使用率も使うには CloudWatch エージェントが必要。","A：脆弱性の評価サービス。","B：正しい。","C：予算の管理と通知のサービス。","D：詳細な請求データの出力で、サイズの提案はしない。"]},{"id":"c10","no":58,"d":"C","g":"データベース","svc":"Aurora Serverless v2","title":"1日数時間しか使わない開発用データベース","q":"開発チームが使う MySQL 互換のデータベースは、平日の日中に断続的に使われるだけで、夜間や休日はほとんど使われない。使用量が不規則で、容量の見積もりも難しい。費用を抑えつつ管理の手間も減らしたい。最も適切な方法はどれか。","c":["Amazon Aurora Serverless v2 を使い、最小・最大の容量（ACU）を設定する。","大きめのインスタンスクラスで Amazon RDS for MySQL を常時動かす。","Amazon Redshift に移行する。","EC2 インスタンスに MySQL を入れ、スポットインスタンスで動かす。"],"a":[0],"e":["Aurora Serverless v2 は負荷に応じて容量（Aurora キャパシティーユニット）を細かく自動で増減する。最小容量を 0 ACU にすれば、使われていない間は自動で一時停止させることもできる。","A：正しい。","B：使わない時間にも料金がかかる。","C：Redshift はデータウェアハウスで、業務アプリケーションの MySQL の代わりにはならない。","D：中断でデータベースが止まるうえ、管理の手間も大きい。"]},{"id":"c11","no":59,"d":"C","g":"コンピューティング","svc":"Auto Scaling・Savings Plans","title":"昼夜で負荷が大きく変わる Web 層の費用を下げる","q":"Web 層の EC2 インスタンスは、日中は 20 台必要だが、夜間は 4 台で足りる。現在は 20 台をオンデマンドで常時動かしている。性能を落とさずに費用を下げる方法を2つ選べ。","c":["すべてのインスタンスのルートボリュームを io2 にする。","常に動いている 4 台分に相当する利用額を、Savings Plans で購入する。","Auto Scaling グループのスケジュールされたスケーリング（またはターゲット追跡）で、夜間は台数を減らす。","20 台すべてを Dedicated Hosts に移す。","常時 20 台のまま、インスタンスサイズを 1 段階大きくする。"],"a":[1,2],"e":["変動する部分は台数を負荷に合わせて減らし、常に必要なベースラインには Savings Plans やリザーブドインスタンスの割引を使う、という組み合わせが定番。","A：io2 は高価で、Web 層には過剰。","B：正しい。日中だけ増える分はオンデマンド（中断に耐えられるならスポット）で賄う。","C：正しい。","D：物理サーバーの専有は費用が上がる。","E：費用が増える。"]},{"id":"c12","no":60,"d":"C","g":"コンピューティング","svc":"Lambda・EventBridge","title":"1日1回数分だけ動くジョブのために常時サーバーを動かしている","q":"毎朝 1 回、数分かかる集計スクリプトを実行するためだけに、EC2 インスタンスを常時動かしている。スクリプトの実行時間は 5 分程度である。費用と管理の手間を最も減らせる方法はどれか。","c":["インスタンスサイズを最小にして常時動かす。","インスタンスをリザーブドインスタンスにする。","Amazon EMR のクラスターで実行する。","スクリプトを AWS Lambda 関数にし、Amazon EventBridge Scheduler で毎朝起動する。"],"a":[3],"e":["短時間のジョブは、実行した時間だけ課金される Lambda に移すと、サーバーの常時稼働と管理が不要になる。Lambda の実行時間は最大 15 分なので、5 分程度なら収まる。それより長い処理は ECS on Fargate のタスクや AWS Batch を使う。","A：費用は下がるが、常時稼働とサーバー管理が残る。","B：1 日数分しか使わないのに常時の料金を払う点は変わらない。","C：大規模なデータ処理向けで、過剰。","D：正しい。"]}],"cards":[{"g":"コンピューティング","t":"Amazon EC2","d":"仮想サーバー。インスタンスタイプで CPU・メモリ・ネットワーク性能を選ぶ。料金はオンデマンド・Savings Plans・リザーブド・スポットなど。"},{"g":"コンピューティング","t":"EC2 Auto Scaling","d":"需要に応じて EC2 インスタンスの数を自動で増減する。ヘルスチェックで異常なインスタンスを置き換え、複数 AZ に分散する。"},{"g":"コンピューティング","t":"ターゲット追跡スケーリング","d":"CPU 使用率 50% などの目標値を保つよう、Auto Scaling が台数を自動調整するポリシー。最も手間の少ない設定方法。"},{"g":"コンピューティング","t":"スケジュールされたスケーリング","d":"「平日 9 時に 10 台」のように、決まった時刻に台数を変えるポリシー。負荷の時間帯が予測できる場合に使う。"},{"g":"コンピューティング","t":"予測スケーリング","d":"過去の負荷の傾向を機械学習で分析し、需要の増加に先回りして台数を増やす Auto Scaling のポリシー。"},{"g":"コンピューティング","t":"AWS Lambda","d":"サーバーを管理せずにコードを実行するサービス。イベントで起動し、実行時間とメモリで課金。最大実行時間は 15 分。"},{"g":"コンピューティング","t":"プロビジョニングされた同時実行","d":"Lambda の実行環境を事前に初期化しておき、コールドスタートの遅れをなくす設定。"},{"g":"コンピューティング","t":"AWS Fargate","d":"ECS・EKS のコンテナをサーバーレスで動かす起動方式。EC2 インスタンスの管理が不要で、タスク単位で課金。"},{"g":"コンピューティング","t":"Amazon ECS","d":"AWS 独自のコンテナオーケストレーションサービス。起動タイプは EC2 と Fargate。"},{"g":"コンピューティング","t":"Amazon EKS","d":"マネージドな Kubernetes。既存の Kubernetes の資産やツールを使いたい場合に選ぶ。"},{"g":"コンピューティング","t":"AWS Batch","d":"バッチジョブのキューとスケジューリングを管理し、必要な計算資源（EC2・スポット・Fargate）を自動で用意するサービス。"},{"g":"コンピューティング","t":"AWS Elastic Beanstalk","d":"アプリケーションのコードをアップロードするだけで、EC2・ロードバランサー・Auto Scaling などの環境を自動で構築する PaaS。"},{"g":"コンピューティング","t":"スポットインスタンス","d":"AWS の余剰容量を最大 90% 引きで使える。2 分前の通知で中断されることがあるので、中断に耐えられる処理向け。"},{"g":"コンピューティング","t":"Savings Plans","d":"1 時間あたりの利用額を 1 年か 3 年で約束する割引。Compute SP は EC2・Fargate・Lambda に、EC2 Instance SP は特定のファミリーとリージョンに適用。"},{"g":"コンピューティング","t":"リザーブドインスタンス（RI）","d":"特定のインスタンスの利用を 1 年か 3 年で約束する割引。Standard は割引が大きく、Convertible はタイプの変更ができる。"},{"g":"コンピューティング","t":"Dedicated Hosts","d":"物理サーバーを専有する購入方法。ソケット・コア単位のソフトウェアライセンスを持ち込む場合などに使う。"},{"g":"コンピューティング","t":"クラスタープレイスメントグループ","d":"同じ AZ 内でインスタンスを物理的に近くに配置し、ノード間の遅延を小さくする。HPC 向け。"},{"g":"コンピューティング","t":"スプレッドプレイスメントグループ","d":"インスタンスを別々のハードウェアに配置し、同時に故障するリスクを下げる。1 AZ あたり最大 7 台。"},{"g":"コンピューティング","t":"パーティションプレイスメントグループ","d":"インスタンスをパーティション（ラック）単位に分けて配置する。HDFS・Cassandra・Kafka など大規模な分散システム向け。"},{"g":"コンピューティング","t":"インスタンスメタデータ","d":"インスタンスの中から 169.254.169.254 で取得できる情報。IAM ロールの一時的な認証情報もここから取得する。IMDSv2 の利用が推奨。"},{"g":"ストレージ","t":"Amazon S3","d":"オブジェクトストレージ。容量無制限で、データは 11 9s（99.999999999%）の耐久性。1 オブジェクトは最大 5 TB。"},{"g":"ストレージ","t":"S3 Standard-IA","d":"アクセスは少ないがすぐに取り出したいデータ向け。保存料金は安く、取り出しに料金がかかる。複数 AZ に保存。"},{"g":"ストレージ","t":"S3 One Zone-IA","d":"1 つの AZ にだけ保存する低頻度アクセス用のクラス。Standard-IA より安いが、AZ 障害で失われうる。再作成できるデータ向け。"},{"g":"ストレージ","t":"S3 Intelligent-Tiering","d":"アクセス状況に応じて自動で階層を移すストレージクラス。取り出し料金なし（少額の監視料金あり）。アクセスパターンが不明なデータ向け。"},{"g":"ストレージ","t":"S3 Glacier Instant Retrieval","d":"ミリ秒で取り出せるアーカイブ用のクラス。四半期に 1 回程度しか読まないデータ向け。"},{"g":"ストレージ","t":"S3 Glacier Flexible Retrieval","d":"取り出しに数分〜12 時間かかるアーカイブ用のクラス。年に 1〜2 回読むデータ向け。"},{"g":"ストレージ","t":"S3 Glacier Deep Archive","d":"S3 で最も安いクラス。取り出しは標準で 12 時間以内、大量取り出しで 48 時間以内。長期保管向け。"},{"g":"ストレージ","t":"S3 ライフサイクルルール","d":"オブジェクトの経過日数に応じて、ストレージクラスの移行や削除（有効期限）を自動で行う設定。"},{"g":"ストレージ","t":"S3 バージョニング","d":"同じキーのオブジェクトの過去の版を残す機能。誤った上書き・削除から復元できる。レプリケーションの前提条件。"},{"g":"ストレージ","t":"S3 Object Lock","d":"オブジェクトを WORM（書き込み 1 回・読み取り複数回）で保護する機能。コンプライアンスモードはルートユーザーでも解除できない。"},{"g":"ストレージ","t":"S3 レプリケーション","d":"バケット間でオブジェクトを自動コピーする機能。別リージョンは CRR、同じリージョンは SRR。両バケットのバージョニングが必要。"},{"g":"ストレージ","t":"S3 Transfer Acceleration","d":"CloudFront のエッジを経由して S3 へのアップロードを速くする機能。遠い拠点からの大きなファイル転送向け。"},{"g":"ストレージ","t":"マルチパートアップロード","d":"大きなオブジェクトを分割して並列にアップロードする方法。100 MB 超で推奨、5 GB 超では必須。"},{"g":"ストレージ","t":"署名付き URL（S3）","d":"一定時間だけ特定のオブジェクトの読み取りやアップロードを許可する URL。バケットを公開せずに共有できる。"},{"g":"ストレージ","t":"S3 イベント通知","d":"オブジェクトの作成・削除などのイベントを Lambda・SQS・SNS・EventBridge に通知する機能。"},{"g":"ストレージ","t":"Amazon EBS","d":"EC2 にアタッチするブロックストレージ。1 つの AZ の中で複製される。スナップショットは S3 に保存。"},{"g":"ストレージ","t":"gp3","d":"汎用 SSD の EBS。容量とは別に IOPS（最大 16,000）とスループットを指定できる。多くのワークロードの標準。"},{"g":"ストレージ","t":"io2 Block Express","d":"Provisioned IOPS SSD の EBS。最大 256,000 IOPS。I/O の多いデータベース向け。マルチアタッチに対応。"},{"g":"ストレージ","t":"st1 / sc1","d":"HDD の EBS。st1 はスループット重視の順次アクセス（ログ・ビッグデータ）、sc1 はアクセスの少ないデータ向けの最安。起動ボリュームにはできない。"},{"g":"ストレージ","t":"インスタンスストア","d":"ホストに物理的についた一時ストレージ。高速だが、インスタンスを停止・終了するとデータは消える。"},{"g":"ストレージ","t":"Amazon EFS","d":"Linux 向けのフルマネージドな NFS ファイルシステム。複数 AZ の多数のインスタンスから同時にマウントでき、容量は自動で増減。"},{"g":"ストレージ","t":"Amazon FSx for Windows File Server","d":"SMB でアクセスする Windows 向けのファイルサーバー。Active Directory と統合できる。"},{"g":"ストレージ","t":"Amazon FSx for Lustre","d":"HPC・機械学習向けの高性能ファイルシステム。S3 のデータと連携できる。"},{"g":"ストレージ","t":"AWS Storage Gateway","d":"オンプレミスから AWS のストレージを使うためのハイブリッドサービス。ファイル（S3）・ボリューム・テープの各ゲートウェイがある。"},{"g":"ストレージ","t":"AWS Backup","d":"EBS・RDS・DynamoDB・EFS などのバックアップを、ポリシー（バックアッププラン）で一元管理するサービス。別リージョンへのコピーも可能。"},{"g":"データベース","t":"Amazon RDS","d":"マネージドなリレーショナルデータベース。MySQL・PostgreSQL・MariaDB・Oracle・SQL Server・Db2 に対応。"},{"g":"データベース","t":"RDS マルチ AZ","d":"別の AZ のスタンバイへ同期的に複製し、障害時は自動でフェイルオーバーする。エンドポイントは変わらない。可用性のための機能。"},{"g":"データベース","t":"リードレプリカ","d":"非同期で複製した読み取り専用のコピー。読み取りの負荷分散に使う。別リージョンにも作れ、手動で昇格できる。"},{"g":"データベース","t":"RDS Proxy","d":"データベースへの接続をプールして共有するマネージドなプロキシ。Lambda など接続数が急増する場合に有効で、フェイルオーバーも速くなる。"},{"g":"データベース","t":"Amazon Aurora","d":"MySQL・PostgreSQL 互換の高性能データベース。データは 3 AZ に 6 つ複製される。レプリカは最大 15 台。"},{"g":"データベース","t":"Aurora Global Database","d":"Aurora を複数リージョンに広げる機能。複製の遅延は通常 1 秒未満で、リージョン障害時は 1 分程度で昇格できる。"},{"g":"データベース","t":"Aurora Serverless v2","d":"負荷に応じて容量（ACU）を細かく自動で増減する Aurora。不規則・予測できないワークロード向け。"},{"g":"データベース","t":"Amazon DynamoDB","d":"フルマネージドなキー・バリュー型 NoSQL データベース。1 桁ミリ秒の応答で、ほぼ無制限にスケールする。"},{"g":"データベース","t":"オンデマンドキャパシティー","d":"DynamoDB でリクエスト数に応じて自動でスケールし、リクエスト単位で課金するモード。トラフィックが予測できない場合に使う。"},{"g":"データベース","t":"DynamoDB Accelerator（DAX）","d":"DynamoDB 専用のインメモリキャッシュ。読み取りをマイクロ秒単位にする。API 互換。"},{"g":"データベース","t":"DynamoDB グローバルテーブル","d":"DynamoDB のテーブルを複数リージョンに複製し、どのリージョンでも読み書きできるようにする機能（マルチアクティブ）。"},{"g":"データベース","t":"DynamoDB Streams","d":"テーブルの項目の変更を時系列で取り出せる機能。Lambda を起動して変更に反応する処理を作れる。"},{"g":"データベース","t":"DynamoDB の TTL","d":"項目に有効期限の時刻を持たせ、期限切れの項目を自動で削除する機能。セッション情報などに使う。"},{"g":"データベース","t":"Amazon ElastiCache","d":"マネージドなインメモリキャッシュ。Redis OSS・Valkey・Memcached 互換。データベースの負荷軽減やセッション管理に使う。"},{"g":"データベース","t":"Amazon Redshift","d":"列指向のデータウェアハウス。大量のデータに対する分析クエリ向け。Redshift Spectrum で S3 のデータも直接検索できる。"},{"g":"データベース","t":"Amazon DocumentDB","d":"MongoDB 互換のドキュメントデータベース。"},{"g":"データベース","t":"Amazon Neptune","d":"グラフデータベース。SNS の友人関係やレコメンドなど、つながりの多いデータ向け。"},{"g":"データベース","t":"Amazon Keyspaces","d":"Apache Cassandra 互換のマネージドなデータベース。"},{"g":"ネットワーク","t":"Amazon VPC","d":"AWS 上の論理的に分離されたネットワーク。CIDR でアドレス範囲を決め、AZ ごとにサブネットを作る。"},{"g":"ネットワーク","t":"パブリックサブネット","d":"ルートテーブルにインターネットゲートウェイへのルートがあるサブネット。"},{"g":"ネットワーク","t":"NAT ゲートウェイ","d":"プライベートサブネットからインターネットへ外向きの通信だけを可能にする。AZ ごとに置き、時間料金とデータ処理料金がかかる。"},{"g":"ネットワーク","t":"セキュリティグループ","d":"インスタンス（ENI）単位のステートフルなファイアウォール。許可ルールだけを書ける。送信元に別のセキュリティグループを指定できる。"},{"g":"ネットワーク","t":"ネットワーク ACL","d":"サブネット単位のステートレスなファイアウォール。許可と拒否の両方を書け、番号の小さいルールから評価する。戻りの通信も許可が必要。"},{"g":"ネットワーク","t":"ゲートウェイ型 VPC エンドポイント","d":"S3 と DynamoDB 専用の無料のエンドポイント。ルートテーブルにルートを追加して使う。"},{"g":"ネットワーク","t":"インターフェイス型 VPC エンドポイント","d":"AWS PrivateLink で、サブネットに ENI を作って AWS のサービスに私的に接続する。時間料金とデータ処理料金がかかる。"},{"g":"ネットワーク","t":"AWS PrivateLink","d":"VPC の中から、AWS のサービスや他の VPC のサービス（NLB の背後）へ、インターネットを経由せずに接続する仕組み。"},{"g":"ネットワーク","t":"VPC ピアリング","d":"2 つの VPC を 1 対 1 で接続する。推移的なルーティングはできず、CIDR が重なるとつなげない。"},{"g":"ネットワーク","t":"AWS Transit Gateway","d":"多数の VPC やオンプレミスをハブ＆スポークでつなぐ中継ルーター。VPC ピアリングの網の目を減らせる。"},{"g":"ネットワーク","t":"AWS Direct Connect","d":"オンプレミスと AWS を専用線でつなぐサービス。帯域が安定し、遅延が小さい。開通まで時間がかかる。"},{"g":"ネットワーク","t":"AWS Site-to-Site VPN","d":"オンプレミスと VPC を、インターネット上の IPsec VPN でつなぐ。すぐに用意でき、Direct Connect の予備にも使う。"},{"g":"ネットワーク","t":"Application Load Balancer（ALB）","d":"レイヤー7（HTTP/HTTPS）のロードバランサー。パスやホスト名で振り分けられ、WAF と組み合わせられる。"},{"g":"ネットワーク","t":"Network Load Balancer（NLB）","d":"レイヤー4（TCP/UDP/TLS）のロードバランサー。超低遅延・高スループットで、AZ ごとに固定 IP を持てる。"},{"g":"ネットワーク","t":"Gateway Load Balancer（GWLB）","d":"ファイアウォールや IDS などの仮想アプライアンスへ通信を透過的に通すためのロードバランサー。"},{"g":"ネットワーク","t":"Amazon CloudFront","d":"CDN。世界中のエッジでコンテンツをキャッシュして配信する。オリジンは S3・ALB・任意の HTTP サーバー。"},{"g":"ネットワーク","t":"オリジンアクセスコントロール（OAC）","d":"CloudFront だけが S3 オリジンを読めるようにする仕組み。S3 への直接アクセスを防ぐ。OAI の後継。"},{"g":"ネットワーク","t":"AWS Global Accelerator","d":"2 つの固定エニーキャスト IP で、利用者の通信を AWS のバックボーン経由で最適なリージョンへ届ける。TCP/UDP 対応。"},{"g":"ネットワーク","t":"Amazon Route 53","d":"マネージドな DNS。ルーティングポリシー（シンプル・加重・レイテンシー・フェイルオーバー・位置情報・地理的近接性など）とヘルスチェックを持つ。"},{"g":"ネットワーク","t":"フェイルオーバールーティング","d":"Route 53 で、プライマリがヘルスチェックで異常になったらセカンダリを返すポリシー。アクティブ/パッシブ構成。"},{"g":"ネットワーク","t":"位置情報ルーティング","d":"Route 53 で、利用者の国や大陸によって返す値を変えるポリシー。コンテンツの地域制限や言語の出し分けに使う。"},{"g":"ネットワーク","t":"VPC フローログ","d":"VPC・サブネット・ENI を通る IP 通信の情報（送信元・宛先・許可/拒否など）を記録する機能。"},{"g":"セキュリティ・ID","t":"IAM ポリシー","d":"権限を JSON で定義したもの。明示的な Deny は、どの Allow よりも優先される。"},{"g":"セキュリティ・ID","t":"IAM ロール","d":"一時的な認証情報を発行する ID。EC2・Lambda などのサービスや、別アカウント・外部 ID のユーザーが引き受けて使う。"},{"g":"セキュリティ・ID","t":"AWS STS","d":"一時的な認証情報を発行するサービス。AssumeRole で別のロールを引き受ける。"},{"g":"セキュリティ・ID","t":"アクセス許可の境界","d":"IAM ユーザー・ロールが持てる最大の権限を決める仕組み。権限の委任で、作れる権限の上限を設けるのに使う。"},{"g":"セキュリティ・ID","t":"サービスコントロールポリシー（SCP）","d":"AWS Organizations で、OU やアカウントが使える権限の上限を決めるポリシー。アカウントのルートユーザーにも効く。"},{"g":"セキュリティ・ID","t":"AWS IAM Identity Center","d":"複数の AWS アカウントや業務アプリへのシングルサインオンを一元管理するサービス（旧 AWS SSO）。従業員向け。"},{"g":"セキュリティ・ID","t":"Amazon Cognito","d":"アプリの利用者の認証サービス。ユーザープールでサインアップ・サインイン、ID プールで AWS の一時的な認証情報を発行する。"},{"g":"セキュリティ・ID","t":"AWS KMS","d":"暗号鍵の作成・管理サービス。キーポリシーで利用者を制御し、鍵の利用は CloudTrail に記録される。"},{"g":"セキュリティ・ID","t":"SSE-S3 / SSE-KMS / SSE-C","d":"S3 のサーバー側の暗号化。SSE-S3 は S3 管理の鍵（既定）、SSE-KMS は KMS の鍵で監査・制御可能、SSE-C は利用者が鍵をリクエストごとに渡す。"},{"g":"セキュリティ・ID","t":"AWS CloudHSM","d":"専用のハードウェアセキュリティモジュール（HSM）。鍵を利用者だけが管理する必要がある場合（FIPS 140 レベル 3 など）に使う。"},{"g":"セキュリティ・ID","t":"AWS Secrets Manager","d":"データベースのパスワードや API キーなどのシークレットを保管し、自動でローテーションするサービス。"},{"g":"セキュリティ・ID","t":"Systems Manager Parameter Store","d":"設定値やシークレットを階層的に保管するサービス。SecureString で暗号化できる。標準パラメータは無料だが自動ローテーションはない。"},{"g":"セキュリティ・ID","t":"AWS Certificate Manager（ACM）","d":"SSL/TLS 証明書の発行・管理サービス。パブリック証明書は無料で、統合サービス上では自動更新される。"},{"g":"セキュリティ・ID","t":"AWS WAF","d":"Web アプリケーションファイアウォール。SQL インジェクション・XSS・特定 IP・レート制限などのルールでリクエストを止める。"},{"g":"セキュリティ・ID","t":"AWS Shield","d":"DDoS 対策サービス。Standard は無料で自動適用、Advanced は有料で専門チームの支援とコスト保護が付く。"},{"g":"セキュリティ・ID","t":"AWS Firewall Manager","d":"WAF・Shield Advanced・セキュリティグループなどのルールを、Organizations の複数アカウントへ一括で適用・管理するサービス。"},{"g":"セキュリティ・ID","t":"Amazon GuardDuty","d":"CloudTrail・VPC フローログ・DNS ログなどを分析し、脅威を検出するサービス。エージェント不要。"},{"g":"セキュリティ・ID","t":"Amazon Inspector","d":"EC2・コンテナイメージ・Lambda のソフトウェアの脆弱性や意図しないネットワーク到達性を自動で評価するサービス。"},{"g":"セキュリティ・ID","t":"Amazon Macie","d":"S3 の中の個人情報など機密データを機械学習で見つけるサービス。"},{"g":"セキュリティ・ID","t":"AWS Security Hub","d":"GuardDuty・Inspector・Macie などの検出結果を集約し、セキュリティ基準への準拠を確認するサービス。"},{"g":"セキュリティ・ID","t":"Amazon Detective","d":"セキュリティ上の検出結果について、関連するログを結び付けて原因を調査するサービス。"},{"g":"アプリケーション統合","t":"Amazon SQS","d":"マネージドなメッセージキュー。送り手と受け手を疎結合にする。標準キューは順序保証なし・少なくとも 1 回の配信。"},{"g":"アプリケーション統合","t":"SQS FIFO キュー","d":"順序を守り、重複を排除して 1 回だけ処理されるキュー。メッセージグループ ID ごとに順序を保つ。"},{"g":"アプリケーション統合","t":"可視性タイムアウト","d":"SQS で受け取ったメッセージを、他の受け手から見えなくしておく時間。処理時間より長くしないと重複処理が起きる。"},{"g":"アプリケーション統合","t":"デッドレターキュー（DLQ）","d":"何度処理しても失敗するメッセージを移しておく別のキュー。原因を調べたり、後で再処理したりする。"},{"g":"アプリケーション統合","t":"ロングポーリング","d":"SQS の受信で、メッセージが来るまで最大 20 秒待つ設定。空の応答を減らし、コストを下げる。"},{"g":"アプリケーション統合","t":"Amazon SNS","d":"Pub/Sub のメッセージ通知サービス。1 回の発行を、SQS・Lambda・HTTP・メール・SMS など複数の購読者へ届ける。"},{"g":"アプリケーション統合","t":"ファンアウト","d":"SNS トピックに複数の SQS キューを購読させ、1 つのメッセージを複数のシステムで並列に処理する構成。"},{"g":"アプリケーション統合","t":"Amazon EventBridge","d":"イベントバス。AWS のサービス・SaaS・自作アプリのイベントをルールで振り分ける。Scheduler で定期実行もできる。"},{"g":"アプリケーション統合","t":"AWS Step Functions","d":"複数のステップからなる処理をステートマシンとして定義し、再試行・分岐・並列・待機を管理するサービス。"},{"g":"アプリケーション統合","t":"Amazon API Gateway","d":"REST・HTTP・WebSocket の API を作成・公開するサービス。スロットリング・認証・キャッシュの機能を持つ。"},{"g":"アプリケーション統合","t":"Amazon MQ","d":"Apache ActiveMQ・RabbitMQ のマネージドなメッセージブローカー。既存のアプリを、標準プロトコルのまま移行する場合に使う。"},{"g":"分析","t":"Amazon Kinesis Data Streams","d":"リアルタイムのストリームデータを取り込み、複数のコンシューマーで処理するサービス。データを保持し、読み直しができる。"},{"g":"分析","t":"Amazon Data Firehose","d":"ストリームデータを S3・Redshift・OpenSearch などへ届けるフルマネージドのサービス。形式変換も可能。旧 Kinesis Data Firehose。"},{"g":"分析","t":"Amazon Athena","d":"S3 上のデータに標準 SQL でクエリするサーバーレスのサービス。スキャンしたデータ量で課金。"},{"g":"分析","t":"AWS Glue","d":"サーバーレスの ETL サービス。Data Catalog でメタデータを管理し、クローラーでスキーマを自動で調べる。"},{"g":"分析","t":"Amazon EMR","d":"Hadoop・Spark などのビッグデータ処理のクラスターを簡単に作るサービス。"},{"g":"分析","t":"Amazon QuickSight","d":"BI（ビジネスインテリジェンス）のダッシュボードを作るサービス。"},{"g":"分析","t":"Amazon OpenSearch Service","d":"OpenSearch（Elasticsearch 互換）のマネージドサービス。ログ分析や全文検索に使う。"},{"g":"分析","t":"AWS Lake Formation","d":"S3 上のデータレイクの構築と、テーブル・列単位のきめ細かいアクセス制御を行うサービス。"},{"g":"管理・ガバナンス","t":"AWS CloudTrail","d":"AWS アカウント内の API 操作（誰が・いつ・何をしたか）を記録するサービス。監査に使う。"},{"g":"管理・ガバナンス","t":"Amazon CloudWatch","d":"メトリクス・ログ・アラームの監視サービス。メモリ使用率など OS 内部の値は CloudWatch エージェントで送る。"},{"g":"管理・ガバナンス","t":"AWS Config","d":"リソースの設定と変更履歴を記録し、ルールに準拠しているかを評価するサービス。自動修復も設定できる。"},{"g":"管理・ガバナンス","t":"AWS Organizations","d":"複数の AWS アカウントを一元管理するサービス。OU で階層化し、SCP で権限を制限し、一括請求でまとめて支払う。"},{"g":"管理・ガバナンス","t":"AWS Control Tower","d":"ベストプラクティスに沿ったマルチアカウント環境（ランディングゾーン）を自動で構築し、ガードレールで統制するサービス。"},{"g":"管理・ガバナンス","t":"AWS Systems Manager","d":"EC2 やオンプレミスのサーバーを運用管理するサービス群。Session Manager・Patch Manager・Run Command・Parameter Store など。"},{"g":"管理・ガバナンス","t":"AWS CloudFormation","d":"テンプレート（YAML/JSON）でインフラをコードとして定義し、まとめて作成・更新するサービス。"},{"g":"管理・ガバナンス","t":"AWS Trusted Advisor","d":"コスト・性能・セキュリティ・耐障害性・サービスクォータの観点で、アカウントの改善点を示すサービス。"},{"g":"管理・ガバナンス","t":"AWS Compute Optimizer","d":"実際の使用状況から、EC2・EBS・Lambda などの適切なサイズを提案するサービス。"},{"g":"管理・ガバナンス","t":"AWS Budgets","d":"コストや使用量の予算を設定し、実績や予測がしきい値を超えたら通知するサービス。"},{"g":"管理・ガバナンス","t":"AWS Cost Explorer","d":"コストと使用量をグラフで分析し、今後の予測も表示するツール。タグ・サービス・アカウント別に集計できる。"},{"g":"管理・ガバナンス","t":"コスト配分タグ","d":"請求データをタグの値で分けるために有効にするタグ。部門・プロジェクト別の費用の把握に使う。"},{"g":"管理・ガバナンス","t":"AWS Resource Access Manager（RAM）","d":"サブネットや Transit Gateway などのリソースを、他のアカウントや組織と共有するサービス。"},{"g":"移行・転送","t":"AWS DataSync","d":"オンプレミスのストレージと S3・EFS・FSx の間で、大量のデータをオンラインで高速に転送・同期するサービス。"},{"g":"移行・転送","t":"AWS Snowball Edge","d":"物理的な装置を送ってもらい、大量のデータ（数十 TB〜）をオフラインで AWS に運ぶサービス。回線が細い場合に使う。"},{"g":"移行・転送","t":"AWS Database Migration Service（DMS）","d":"データベースを最小限の停止時間で移行するサービス。異なるエンジン間の移行では AWS SCT でスキーマを変換する。"},{"g":"移行・転送","t":"AWS Application Migration Service","d":"オンプレミスのサーバーをそのまま（リフト＆シフト）EC2 へ移行するサービス。"},{"g":"移行・転送","t":"AWS Transfer Family","d":"SFTP・FTPS・FTP で S3・EFS にファイルを送受信できるようにするマネージドサービス。"},{"g":"設計の考え方","t":"RPO と RTO","d":"RPO（目標復旧時点）はどれだけ前のデータまで失ってよいか、RTO（目標復旧時間）はどれだけの時間で復旧するか。"},{"g":"設計の考え方","t":"DR 戦略の4段階","d":"安い順に、バックアップと復元 → パイロットライト → ウォームスタンバイ → マルチサイト（アクティブ/アクティブ）。"},{"g":"設計の考え方","t":"疎結合","d":"コンポーネント間にキューやイベントを挟み、一方の障害や遅延が他方に波及しないようにする設計。"},{"g":"設計の考え方","t":"ステートレス","d":"セッションなどの状態をサーバーに持たず、外部のデータストアに置く設計。どのサーバーでも処理でき、スケールしやすい。"},{"g":"設計の考え方","t":"Well-Architected フレームワーク","d":"AWS の設計のベストプラクティス。運用上の優秀性・セキュリティ・信頼性・パフォーマンス効率・コスト最適化・持続可能性の 6 つの柱。"},{"g":"設計の考え方","t":"共有責任モデル","d":"AWS はクラウド「の」セキュリティ（物理・基盤）、利用者はクラウド「における」セキュリティ（OS・データ・設定・IAM）に責任を持つという考え方。"},{"g":"設計の考え方","t":"最小権限の原則","d":"利用者やサービスに、作業に必要な最小限の権限だけを与えること。"}],"guide":[{"id":"iam","g":"セキュリティ・ID","d":"S","lv":2,"t":"IAM の権限はどう決まるか","en":"IAM policy evaluation, SCP, permissions boundary","lead":"権限は**全部の関門で許可され、どこでも拒否されていない**ときだけ通る。上限を決める仕組み（SCP・境界）は、それ自体では権限を与えない。","b":[["key","**明示的な Deny が最優先** → 次に SCP・境界などの「上限」→ 最後に Allow があれば許可。何も書かれていなければ暗黙の拒否"],["eg","SCP は会社の規則、アクセス許可の境界は部署の規則、IAM ポリシーは個人に渡す鍵。鍵を持っていても、会社や部署の規則で禁止された部屋には入れない。"],["table",["仕組み","付ける先","役割"],[["IAM ポリシー（ID ベース）","ユーザー・グループ・ロール","権限を**与える**"],["リソースベースポリシー","S3 バケット・SQS キュー・KMS キーなど","そのリソースを使える主体を決める。別アカウントへの許可にも使う"],["サービスコントロールポリシー（SCP）","Organizations の OU・アカウント","アカウント全体の**上限**。ルートユーザーにも効く"],["アクセス許可の境界","IAM ユーザー・ロール","その ID が持てる**上限**。権限の委任に使う"]],0,"権限に関わるポリシー"],["trap",["SCP で Allow を書いても、IAM ポリシーで許可しなければ使えない（SCP は与えない）","SCP は**管理アカウントには効かない**","「管理者でも変更できないように全アカウントで禁止」→ SCP。「設定が規則どおりかを検出」→ AWS Config"]],["tip","EC2・Lambda からの AWS 呼び出しは**ロール**、別アカウントへのアクセスは**ロールを AssumeRole**、アプリの利用者は **Cognito**、社員のシングルサインオンは **IAM Identity Center**。"],["plus",[["AWS STS","AssumeRole などで一時的な認証情報を発行する"],["ルートユーザー","MFA を設定し、アクセスキーは作らず、日常の作業には使わない"]]]],"kw":["IAM","SCP","サービスコントロールポリシー","アクセス許可の境界","AssumeRole","ルートユーザー","インスタンスプロファイル"]},{"id":"sgnacl","g":"ネットワーク","d":"S","lv":2,"t":"セキュリティグループとネットワーク ACL","en":"Security group vs Network ACL","lead":"どちらも VPC のファイアウォールだが、**付ける単位**と**戻りの通信の扱い**が違う。","b":[["key","セキュリティグループ＝**インスタンス単位・ステートフル・許可だけ**。ネットワーク ACL＝**サブネット単位・ステートレス・許可と拒否**"],["svg",520,170,[["box",10,80,100,40,"クライアント","m"],["box",150,20,360,140,"","m d n"],["text",162,36,"サブネット（ネットワーク ACL）","l s m"],["box",290,58,200,86,"","a n"],["text",390,72,"セキュリティグループ","s a"],["box",340,92,100,36,"EC2","a f"],["arrow",110,100,340,110,"要求",""]],"要求は NACL → SG の順に通る。戻りの通信は、SG なら自動で許可されるが、NACL では送信側のルールでも許可が必要"],["table",["","セキュリティグループ","ネットワーク ACL"],[["単位","インスタンス（ENI）","サブネット"],["状態","ステートフル（戻りは自動で許可）","ステートレス（戻りも許可が必要）"],["ルール","許可だけ","許可と拒否"],["評価","すべてのルールを評価","番号の小さい順に評価し、最初に一致したもの"],["送信元の指定","IP 範囲、**別のセキュリティグループ**","IP 範囲だけ"]]],["trap",["「特定の IP アドレスを**拒否**したい」→ セキュリティグループには拒否ルールがないので、ネットワーク ACL か AWS WAF","NACL で戻りの通信を許可するときは、**エフェメラルポート（1024-65535）**を開ける"]],["tip","3 層構成では「DB の SG の送信元＝アプリ層の SG」と書くのが定番。IP が変わっても設定を直さなくてよい。"]],"kw":["セキュリティグループ","ネットワーク ACL","0.0.0.0/0","プライベートサブネット"]},{"id":"vpce","g":"ネットワーク","d":"S","lv":2,"t":"VPC エンドポイントでインターネットを通らずに AWS のサービスへ","en":"Gateway endpoint / Interface endpoint (PrivateLink)","lead":"プライベートサブネットから AWS のサービスを使うとき、NAT ゲートウェイを通さずに済ませる方法。**S3 と DynamoDB は無料のゲートウェイ型**がある。","b":[["key","S3・DynamoDB → **ゲートウェイ型（無料、ルートテーブル）**。それ以外のサービスやオンプレミスからの利用 → **インターフェイス型（PrivateLink、有料、ENI）**"],["svg",560,200,[["box",10,10,340,180,"","m d n"],["text",22,26,"VPC","l s m"],["box",30,44,180,130,"","a d n"],["text",120,60,"プライベートサブネット","s a"],["box",70,92,100,44,"EC2","a f"],["box",250,70,100,52,"ゲートウェイ\nエンドポイント","ok f"],["box",440,40,100,40,"S3","ok f"],["box",440,120,100,40,"DynamoDB","ok f"],["arrow",170,112,250,100,"ルート",""],["arrow",350,88,440,62,"AWS 内","ok"],["arrow",350,106,440,138,"","ok"]],"ルートテーブルにエンドポイント宛てのルートが入り、通信はインターネットに出ない"],["table",["","ゲートウェイ型","インターフェイス型"],[["対象","S3・DynamoDB だけ","多くの AWS サービス、自社の NLB の背後のサービス（S3 にも使える）"],["仕組み","ルートテーブルにルートを追加","サブネットに ENI（プライベート IP）を作る"],["料金","無料","時間料金＋データ処理料金"],["オンプレミス・他リージョンから","使えない","Direct Connect・VPN 経由で使える"]],0],["trap",["「NAT ゲートウェイのデータ処理料金が高い。通信先は S3」→ ゲートウェイエンドポイントで解決","バケットポリシーの `aws:SourceVpce` で、特定のエンドポイント経由のアクセスだけを許可できる"]],["plus",[["NAT ゲートウェイ","プライベートサブネットからインターネットへの外向きの通信用。AZ ごとに置くと可用性が高い"],["AWS PrivateLink","インターフェイス型エンドポイントの仕組み。他の VPC のサービスを公開・利用するのにも使う"]]]],"kw":["VPC エンドポイント","ゲートウェイ","PrivateLink","NAT ゲートウェイ","SourceVpce"]},{"id":"encrypt","g":"セキュリティ・ID","d":"S","lv":2,"t":"保存データの暗号化と鍵の管理","en":"SSE-S3 / SSE-KMS / SSE-C, KMS, CloudHSM","lead":"「鍵の利用を監査したい」「鍵の利用者を制御したい」が出たら KMS のカスタマー管理キー。","b":[["key","監査・制御が必要 → **SSE-KMS（カスタマー管理キー）**。手間なく暗号化だけ → **SSE-S3**。鍵を完全に自分だけで持つ → **CloudHSM**"],["table",["方式","鍵の管理","向いている要件"],[["SSE-S3","S3 が管理（既定で有効）","とにかく暗号化されていればよい"],["SSE-KMS","KMS（AWS 管理キーかカスタマー管理キー）","鍵の利用を CloudTrail で監査、キーポリシーで利用者を制御"],["SSE-C","利用者がリクエストごとに鍵を渡す","鍵を AWS に保管させたくない"],["クライアント側の暗号化","利用者のアプリケーション","S3 に送る前に暗号化したい"]],1,"S3 の暗号化方式"],["trap",["SSE-KMS で大量のリクエストがあると KMS の API 上限に達することがある → **S3 バケットキー**で KMS の呼び出しを減らす","通信の暗号化（HTTPS の強制）は、バケットポリシーで `aws:SecureTransport` が false の要求を拒否する"]],["plus",[["AWS Secrets Manager","パスワードなどを保管し**自動ローテーション**する"],["AWS Certificate Manager","TLS 証明書を無料で発行し、ALB・CloudFront などで自動更新"],["AWS CloudHSM","専用の HSM。FIPS 140 レベル 3 などの要件で使う"]]]],"kw":["KMS","SSE","暗号化","CloudHSM","Secrets Manager","Certificate Manager"]},{"id":"secdetect","g":"セキュリティ・ID","d":"S","lv":1,"t":"似た名前のセキュリティサービスの見分け方","en":"GuardDuty / Inspector / Macie / Config / Security Hub / Detective","lead":"問題文が「何を見つけたいか」で選ぶ。**脅威・脆弱性・機密データ・設定**の 4 つを区別する。","b":[["key","脅威 → **GuardDuty**、脆弱性 → **Inspector**、個人情報 → **Macie**、設定の準拠 → **Config**、まとめて見る → **Security Hub**"],["table",["サービス","見つけるもの","手がかり"],[["GuardDuty","不審な API 呼び出し、マイニング、悪意ある IP との通信","CloudTrail・VPC フローログ・DNS ログ"],["Inspector","OS やパッケージの脆弱性（CVE）、意図しないポート公開","EC2・コンテナイメージ・Lambda"],["Macie","S3 の中の PII・機密データ","S3 のオブジェクト"],["Config","ルールに違反する設定、設定の変更履歴","リソースの設定"],["Security Hub","上記の検出結果の集約、基準への準拠スコア","各サービスの検出結果"],["Detective","検出結果の原因の調査","ログの関連付け"]]],["tip","**G**uardDuty は見張りの**ガード**マン、**I**nspector は**検査**官、**M**acie は**マ**イナンバーなど個人情報探し。"],["trap",["検出するだけでブロックはしない。止めるのは WAF・セキュリティグループ・SCP など","「操作の記録（誰が何をしたか）」は CloudTrail。Config は「リソースがどういう設定だったか」"]]],"kw":["GuardDuty","Inspector","Macie","AWS Config","Security Hub","Detective","CloudTrail"]},{"id":"dr","g":"信頼性の設計","d":"R","lv":2,"t":"DR 戦略と RPO・RTO","en":"Backup & restore / Pilot light / Warm standby / Multi-site","lead":"要件の RPO・RTO と費用の兼ね合いで 4 つの戦略から選ぶ。**左ほど安く、右ほど速く復旧**できる。","b":[["key","RPO＝**どこまでのデータを失ってよいか**、RTO＝**どれだけの時間で戻すか**。費用の安い順にバックアップと復元 → パイロットライト → ウォームスタンバイ → マルチサイト"],["svg",560,120,[["box",10,16,120,52,"バックアップ\nと復元",""],["box",150,16,120,52,"パイロット\nライト",""],["box",290,16,120,52,"ウォーム\nスタンバイ",""],["box",430,16,120,52,"マルチサイト",""],["arrow",10,96,550,96,"費用が上がり、RTO・RPO が短くなる","a b"]],"DR 戦略の 4 段階"],["table",["戦略","予備のリージョンで動いているもの","RTO・RPO の目安"],[["バックアップと復元","何もない（バックアップだけ）","数時間"],["パイロットライト","データ（DB の複製）だけ。サーバーは停止","数十分"],["ウォームスタンバイ","縮小した本番環境が常に稼働","数分"],["マルチサイト","本番と同じ規模で両方が稼働","ほぼゼロ"]]],["eg","パイロットライトはガスコンロの種火。火（データ）だけは常に付けておき、料理（サーバー）は必要になってから始める。"],["trap",["マルチ AZ は**同じリージョンの中**の対策。リージョン障害には別リージョンの仕組みが必要","「RPO 1 秒・RTO 1 分・MySQL/PostgreSQL」→ **Aurora Global Database**"]],["plus",[["AWS Backup","バックアップの一元管理と別リージョンへのコピー"],["S3 クロスリージョンレプリケーション","オブジェクトを別リージョンへ自動コピー。両方のバージョニングが必要"],["Route 53 フェイルオーバー","ヘルスチェックで予備のリージョンへ切り替える"]]]],"kw":["DR","災害対策","RPO","RTO","パイロットライト","ウォームスタンバイ","Global Database","リージョン"]},{"id":"rdsha","g":"データベース","d":"R","lv":2,"t":"マルチ AZ とリードレプリカの違い","en":"RDS Multi-AZ vs Read Replica, Aurora","lead":"マルチ AZ は**可用性**、リードレプリカは**読み取りの性能**のため。目的が違う。","b":[["key","障害時の自動フェイルオーバー → **マルチ AZ**（同期・スタンバイは読めない）。読み取りの負荷分散 → **リードレプリカ**（非同期・読める・昇格は手動）"],["table",["","マルチ AZ（インスタンス）","リードレプリカ"],[["目的","可用性","読み取りの性能"],["複製","同期","非同期"],["読み取り","スタンバイは読めない","読める"],["障害時","自動でフェイルオーバー、エンドポイントは同じ","手動で昇格、エンドポイントが変わる"],["別リージョン","不可","可（DR にも使える）"]]],["p","**Aurora** は 1 つのクラスターでこの両方を兼ねる。データは 3 つの AZ に 6 つ複製され、レプリカ（最大 15 台）は読み取りに使えて、障害時はレプリカが自動で昇格する。読み取りは**リーダーエンドポイント**、書き込みは**クラスターエンドポイント**へ。"],["trap",["「読み取りが多いので**マルチ AZ のスタンバイ**に振り分ける」は誤り","Lambda から大量に接続して DB の接続数があふれる → **RDS Proxy**"]],["plus",[["Aurora Auto Scaling","負荷に応じてレプリカの数を自動で増減"],["Aurora Serverless v2","容量（ACU）を自動で増減。不規則な負荷や開発環境向け"],["マルチ AZ DB クラスター","RDS の MySQL・PostgreSQL で、読み取りできるスタンバイを 2 つ持つ配置"]]]],"kw":["マルチ AZ","リードレプリカ","Aurora","RDS","フェイルオーバー","リーダーエンドポイント"]},{"id":"decouple","g":"アプリケーション統合","d":"R","lv":2,"t":"SQS・SNS・EventBridge・Kinesis の使い分け","en":"Decoupling with queues, topics, event buses and streams","lead":"「1 件を 1 人が処理」ならキュー、「1 件を全員に配る」ならトピック、「大量の流れを複数で読み、読み直す」ならストリーム。","b":[["key","ためて処理 → **SQS**、配る → **SNS**、ルールで振り分け → **EventBridge**、リアルタイムの大量データを複数で読む・読み直す → **Kinesis Data Streams**"],["table",["サービス","モデル","特徴"],[["SQS 標準","キュー（プル）","ほぼ無制限のスループット。順序保証なし、まれに重複"],["SQS FIFO","キュー（プル）","順序保証・重複排除。メッセージグループ ID ごとに順序を守る"],["SNS","Pub/Sub（プッシュ）","1 回の発行を複数の購読者へ。メッセージはためない"],["EventBridge","イベントバス","イベントの中身でルール判定し、多くのターゲットへ。SaaS 連携、スケジュール"],["Kinesis Data Streams","ストリーム","順序つきで保持（最長 365 日）。複数のコンシューマー、読み直し"]]],["trap",["同じメッセージが重複して処理される → **可視性タイムアウト**を処理時間より長く","何度も失敗するメッセージ → **デッドレターキュー**","1 つのイベントを複数のシステムで確実に処理 → **SNS + SQS のファンアウト**"]],["tip","SQS のキューの長さを指標に、ワーカーの Auto Scaling グループを増減させるのが定番の構成。"],["plus",[["Step Functions","複数ステップの処理の順番・再試行・待機を管理"],["Amazon MQ","ActiveMQ・RabbitMQ をそのまま使いたい既存アプリの移行向け"]]]],"kw":["SQS","SNS","EventBridge","Kinesis","キュー","ファンアウト","可視性タイムアウト","FIFO","Step Functions"]},{"id":"r53","g":"信頼性の設計","d":"R","lv":1,"t":"Route 53 のルーティングポリシー","en":"Simple / Weighted / Latency / Failover / Geolocation / Geoproximity","lead":"「何を基準に返す値を変えたいか」でポリシーを選ぶ。","b":[["key","障害時に切り替え → **フェイルオーバー**、割合で分ける → **加重**、速いリージョンへ → **レイテンシー**、国で分ける → **位置情報**"],["table",["ポリシー","使いどころ"],[["シンプル","1 つのリソースに向けるだけ（ヘルスチェック不可）"],["加重","新バージョンへ 10% だけ流すなど、割合で振り分け"],["レイテンシー","利用者にとって遅延の小さいリージョンへ"],["フェイルオーバー","プライマリが異常ならセカンダリへ（アクティブ/パッシブ）"],["位置情報","国・大陸ごとに返す値を変える（地域制限、言語の出し分け）"],["地理的近接性","リソースとの距離で振り分け、バイアスで範囲を調整"],["複数値回答","複数の正常な IP をランダムに返す（簡易な負荷分散）"]]],["trap",["「レイテンシー」は**速さ**、「位置情報」は**利用者がどこにいるか**。法律で国ごとにコンテンツを分ける問題は位置情報","Route 53 の切り替えは DNS の TTL の分だけ遅れる。より速い切り替えと固定 IP が必要なら Global Accelerator"]]],"kw":["Route 53","フェイルオーバールーティング","加重","レイテンシー","位置情報"]},{"id":"elbcdn","g":"ネットワーク","d":"P","lv":2,"t":"ロードバランサーとエッジの使い分け","en":"ALB / NLB / GWLB, CloudFront / Global Accelerator","lead":"HTTP かどうか、固定 IP が要るか、キャッシュできるかで選ぶ。","b":[["key","HTTP のパス・ホストで振り分け → **ALB**、TCP/UDP・超低遅延・固定 IP → **NLB**、静的コンテンツを世界に → **CloudFront**、TCP/UDP を世界に・固定 IP → **Global Accelerator**"],["table",["サービス","レイヤー","選ぶ決め手"],[["ALB","7（HTTP/HTTPS）","パス・ホスト名・ヘッダーでの振り分け、WAF、Lambda をターゲットに"],["NLB","4（TCP/UDP/TLS）","毎秒数百万リクエスト、AZ ごとの固定 IP、PrivateLink の公開"],["GWLB","3","ファイアウォール等の仮想アプライアンスへの透過的な転送"],["CloudFront","7","エッジでのキャッシュ、S3 オリジン（OAC）、署名付き URL"],["Global Accelerator","4","2 つの固定エニーキャスト IP、AWS のバックボーン、速いリージョン切り替え"]]],["trap",["UDP のゲームや IoT → CloudFront ではなく **Global Accelerator**（または NLB）","S3 への**アップロード**を速くする → **S3 Transfer Acceleration**。配信を速くする → CloudFront"]],["plus",[["スティッキーセッション","同じ利用者を同じターゲットへ送る ALB の機能。障害に弱いので、セッションは外部に置く方がよい"],["クロスゾーン負荷分散","AZ をまたいで均等に振り分ける。ALB では既定で有効"]]]],"kw":["ALB","NLB","Application Load Balancer","Network Load Balancer","CloudFront","Global Accelerator","Transfer Acceleration"]},{"id":"storage","g":"ストレージ","d":"P","lv":2,"t":"EBS・EFS・FSx・インスタンスストアの選び方","en":"Block, file and instance storage","lead":"「1 台から使う」か「多数で共有する」か、OS は何か、で選ぶ。","b":[["key","1 台のブロックストレージ → **EBS**、Linux で共有 → **EFS**、Windows で共有 → **FSx for Windows**、HPC → **FSx for Lustre**、一時データで最速 → **インスタンスストア**"],["table",["EBS タイプ","最大 IOPS（1 ボリューム）","用途"],[["gp3（汎用 SSD）","16,000","多くのワークロードの標準。IOPS を容量と別に指定"],["io2 Block Express","256,000","I/O の多いデータベース。マルチアタッチ対応"],["st1（スループット最適化 HDD）","500","ログ処理・ビッグデータの順次アクセス"],["sc1（Cold HDD）","250","アクセスの少ないデータ。最安"]],[0,1],"EBS のボリュームタイプ"],["trap",["EBS は **1 つの AZ** の中だけ。別の AZ へはスナップショット経由","マルチアタッチは**同じ AZ** の io1/io2 だけ。AZ をまたいで共有するなら EFS","インスタンスストアは停止・終了で**データが消える**"]],["plus",[["Storage Gateway","オンプレミスから S3 などを NFS・SMB・iSCSI で使う"],["DataSync","オンプレミスと AWS の間で大量のファイルを転送・同期"],["Snowball Edge","回線が細いときに装置でデータを運ぶ"]]]],"kw":["EBS","EFS","FSx","インスタンスストア","IOPS","gp3","io2"]},{"id":"dbselect","g":"データベース","d":"P","lv":2,"t":"データベースの選び方","en":"RDS / Aurora / DynamoDB / ElastiCache / Redshift and more","lead":"データの形（表・キーバリュー・グラフ・ドキュメント）と使い方（業務処理か分析か）で選ぶ。","b":[["key","リレーショナル → **RDS / Aurora**、キーバリューで大規模・低遅延 → **DynamoDB**、キャッシュ → **ElastiCache / DAX**、分析 → **Redshift**（S3 をその場で → **Athena**）"],["table",["要件のキーワード","サービス"],[["SQL、結合、トランザクション、既存の MySQL/PostgreSQL","RDS・Aurora"],["数百万リクエスト/秒、1 桁ミリ秒、スキーマレス","DynamoDB"],["DynamoDB をマイクロ秒に","DAX"],["DB の負荷を減らすキャッシュ、セッション、ランキング","ElastiCache（Redis OSS・Valkey）"],["ペタバイト級の分析、BI","Redshift"],["友人関係・推薦・不正検知のつながり","Neptune"],["MongoDB 互換","DocumentDB"],["Cassandra 互換","Keyspaces"],["時系列データ","Timestream"]]],["trap",["DynamoDB の急なアクセス増でスロットリング → **オンデマンドキャパシティー**","複数リージョンで読み書き（マルチアクティブ）→ **DynamoDB グローバルテーブル**"]]],"kw":["DynamoDB","ElastiCache","DAX","Redshift","Athena","Neptune","DocumentDB","Aurora"]},{"id":"s3class","g":"ストレージ","d":"C","lv":2,"t":"S3 のストレージクラスとライフサイクル","en":"S3 storage classes and lifecycle","lead":"**どのくらいの頻度で読むか**と**取り出しにどれだけ待てるか**で選ぶ。分からなければ Intelligent-Tiering。","b":[["key","よく読む → **Standard**、たまに読むがすぐ欲しい → **Standard-IA**、頻度が読めない → **Intelligent-Tiering**、年 1 回・半日待てる → **Glacier Deep Archive**"],["table",["クラス","取り出しの速さ","向いているデータ"],[["S3 Standard","ミリ秒","頻繁に読む"],["S3 Intelligent-Tiering","ミリ秒（アーカイブ階層を有効にすると時間がかかる）","アクセスのパターンが分からない・変わる"],["S3 Standard-IA","ミリ秒","月 1 回程度。取り出し料金あり。最低 30 日"],["S3 One Zone-IA","ミリ秒","再作成できるデータ。1 AZ だけ"],["S3 Glacier Instant Retrieval","ミリ秒","四半期に 1 回程度。最低 90 日"],["S3 Glacier Flexible Retrieval","数分〜12 時間","年 1〜2 回。最低 90 日"],["S3 Glacier Deep Archive","12〜48 時間","長期保管で最安。最低 180 日"]],2],["trap",["「AZ の障害でも失われてはならない」→ One Zone-IA は不可","「すぐに取り出す必要がある」→ Glacier Flexible / Deep Archive は不可（Instant Retrieval は可）","小さなオブジェクトや短期間で消すデータを IA に移すと、最低課金でかえって高くなる"]],["tip","ライフサイクルルールは「30 日後に Standard-IA、90 日後に Glacier、365 日後に削除」のように、移行と有効期限をまとめて書ける。"]],"kw":["S3 Standard","Standard-IA","Intelligent-Tiering","Glacier","ライフサイクル","One Zone"]},{"id":"ec2price","g":"コスト最適化","d":"C","lv":2,"t":"EC2 の購入オプション","en":"On-Demand / Savings Plans / Reserved / Spot / Dedicated","lead":"**ずっと動くか**、**中断されてもよいか**、**変更の柔軟性が要るか**で選ぶ。","b":[["key","中断 OK → **スポット**（最大 90% 引き）、ずっと動く＋柔軟に → **Compute Savings Plans**、短期・予測不能 → **オンデマンド**、ライセンスで物理サーバー専有 → **Dedicated Hosts**"],["table",["オプション","割引","制約・向き"],[["オンデマンド","なし","短期間、予測できない負荷、試験"],["Compute Savings Plans","最大 66% 程度","1・3 年の利用額を約束。ファミリー・リージョン・Fargate・Lambda をまたいで適用"],["EC2 Instance Savings Plans","最大 72% 程度","特定リージョンのインスタンスファミリーに限定"],["リザーブドインスタンス","最大 72% 程度","Standard は変更不可、Convertible はタイプ変更可。キャパシティー予約も可（ゾーン指定）"],["スポット","最大 90%","2 分前の通知で中断。バッチ・CI・ステートレスな処理"],["Dedicated Hosts","—","物理サーバー専有。ソケット・コア単位のライセンス"]],1],["trap",["常時の最低限は Savings Plans/RI、増える分はオンデマンドやスポット、と**組み合わせる**のが正解になりやすい","特定の AZ で容量を確保したいだけ → **オンデマンドキャパシティー予約**（割引なし、期間の約束なし）"]],["plus",[["Compute Optimizer","使用状況から適切なサイズを提案"],["AWS Budgets","予算を超えそうになったら通知"],["コスト配分タグ","部門別・プロジェクト別に費用を集計"]]]],"kw":["Savings Plans","リザーブドインスタンス","スポット","オンデマンド","Dedicated Hosts","購入"]}],"groups":["セキュリティ・ID","ネットワーク","ストレージ","データベース","コンピューティング","管理・ガバナンス","アプリケーション統合","分析"]};
+const KEYS = ["A","B","C","D","E"];
+/* SAA-C03 の4分野と出題比率 */
+const DOMS = ["S","R","P","C"];
+const DOM = {S:"セキュア", R:"レジリエント", P:"高パフォーマンス", C:"コスト最適化"};
+const DOMF = {S:"セキュアなアーキテクチャの設計", R:"弾力性に優れたアーキテクチャの設計", P:"高パフォーマンスなアーキテクチャの設計", C:"コストを最適化したアーキテクチャの設計"};
+const WEIGHT = {S:30, R:26, P:24, C:20};
+const Q = DATA.questions, QBY = Object.fromEntries(Q.map(q=>[q.id,q]));
+const CARDS = DATA.cards;
+const GROUPS = DATA.groups;   // サービス分類（出題数の多い順）
+const $ = (s,r=document)=>r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// 問題文・選択肢・解説の書式：`…` をコード表示、**…** を太字にする（先にエスケープするので HTML は入らない）
+const qfmt = s => esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pct = (a,b) => b? Math.round(a*100/b) : 0;
+const isMulti = q => q.a.length > 1;
+const isRight = (q, p) => !!p && p.length===q.a.length && q.a.every(x=>p.includes(x));
+// 本試験のスコアは100〜1000点（合格720点）。正答率からの換算は目安
+const scaled = (ok, n) => n ? Math.round(100 + 900*ok/n) : 100;
+const PASS = 720;
+
+/* ---------- 保存（このブラウザに保存し、ログイン時は Firebase と同期） ---------- */
+const KEY = "saa-study-v1";
+let S = { ans:{}, flag:{}, box:{}, hist:[] };
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} scheduleSync(); }
+function record(q, ok){
+  const r = S.ans[q.id] || {n:0, c:0, last:null, streak:0};
+  r.n++; if (ok) { r.c++; r.streak=(r.streak||0)+1; } else r.streak=0;
+  r.last = ok ? 1 : 0; r.t = Date.now();
+  S.ans[q.id] = r; save();
+}
+const isWeak = id => { const r=S.ans[id]; return r && (r.last===0 || (r.n>=2 && r.c/r.n<0.6)); };
+
+/* ---------- ルーティング ---------- */
+let view = "home", session = null, timerId = null;
+function go(v){ view=v; if(v!=="quiz") stopTimer(); render(); window.scrollTo(0,0); }
+$("#nav").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
+  if (view==="quiz" && session && !session.finished && !confirm("テストを中断しますか？（解答済みの記録は残ります）")) return;
+  go(b.dataset.v); });
+function render(){
+  document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current", b.dataset.v===view || ((view==="quiz"||view==="result")&&b.dataset.v==="setup")));
+  // 前の画面が #app に付けたイベント処理を外す（残っていると、別の画面の操作で前の画面が描き直される）
+  const app = $("#app"); app.onclick = app.onchange = app.oninput = null;
+  app.classList.toggle("gwide", view==="guide");
+  ({home:renderHome, setup:renderSetup, quiz:renderQuiz, result:renderResult, guide:renderGuide, cards:renderCards, gloss:renderGloss, record:renderRecord})[view]();
+}
+$("#hdr-sub").textContent = `${Q.length}問／カード${CARDS.length}語`;
+
+/* ---------- ホーム ---------- */
+function stats(list){
+  let n=0,c=0; for(const q of list){ const r=S.ans[q.id]; if(r){ n++; if(r.last) c++; } }
+  return {n,c};
+}
+function renderHome(){
+  const all = stats(Q), weak = Q.filter(q=>isWeak(q.id)).length;
+  const mem = CARDS.filter(c=>(S.box[c.t]||0)>=3).length;
+  const multi = Q.filter(isMulti).length;
+  const dom = DOMS.map(d=>{ const l=Q.filter(q=>q.d===d); return {d,...stats(l),tot:l.length}; });
+  $("#app").innerHTML = `
+    <h1>今日も1問ずつ積み上げよう</h1>
+    <div class="grid g4">
+      <div class="panel stat"><div class="v">${all.n}<span class="small muted"> / ${Q.length}</span></div><div class="k">解いた問題</div></div>
+      <div class="panel stat"><div class="v">${pct(all.c,all.n)}%</div><div class="k">直近の正答率</div></div>
+      <div class="panel stat"><div class="v">${weak}</div><div class="k">苦手な問題</div></div>
+      <div class="panel stat"><div class="v">${mem}<span class="small muted"> / ${CARDS.length}</span></div><div class="k">覚えたカード</div></div>
+    </div>
+    <h2>すぐ始める</h2>
+    <div class="grid g2">
+      <button class="btn big primary" data-q="mock"><b>本番形式の模擬試験</b><span style="color:inherit;opacity:.85">最大65問・130分。分野の比率は本試験と同じ（セキュア30%／レジリエント26%／高パフォーマンス24%／コスト20%）</span></button>
+      <button class="btn big" data-q="rand20"><b>ランダム20問</b><span>1問ごとに正誤と解説を表示</span></button>
+      <button class="btn big" data-q="weak" ${weak?"":"disabled"}><b>苦手を復習（${weak}問）</b><span>間違えた問題・正答率60%未満の問題</span></button>
+      <button class="btn big" data-q="multi" ${multi?"":"disabled"}><b>複数選択問題（${multi}問）</b><span>5つから2つ選ぶ形式。部分点はなく、全部合って正解</span></button>
+      <button class="btn big" data-q="guide"><b>要点解説で弱点を補強</b><span>迷いやすいサービスの違いを比較表とひっかけポイントで整理</span></button>
+      <button class="btn big" data-q="cards"><b>暗記カードでサービスを覚える</b><span>「覚えた」を3回で習得扱い</span></button>
+      <button class="btn big" data-q="setup"><b>条件を指定して出題</b><span>分野・サービス分類・問題数・モードを選択</span></button>
+    </div>
+    <h2>分野別の正答率</h2>
+    <div class="panel bars">${dom.map(x=>bar(DOMF[x.d], x.c, x.n, `var(--${x.d})`)).join("")}</div>
+    <p class="note">SAA-C03 は65問（うち15問は採点されない調査用の問題）・130分で、スコア100〜1000点のうち720点以上で合格です。この画面の正答率は各問題の「最後に解いたときの正誤」で計算しています。</p>
+    <p class="note">問題・要点解説・暗記カードはすべて独自に作成したもので、AWS の公式問題ではありません。サービスの仕様は変わることがあるので、気になる点は AWS の公式ドキュメントで確認してください。</p>`;
+  $("#app").onclick = e=>{ const b=e.target.closest("[data-q]"); if(!b) return;
+    const k=b.dataset.q;
+    if(k==="mock") startMock();
+    if(k==="rand20") startQuiz(shuffle(Q).slice(0,20), {mode:"study", title:"ランダム20問"});
+    if(k==="weak") startQuiz(shuffle(Q.filter(q=>isWeak(q.id))), {mode:"study", title:"苦手の復習"});
+    if(k==="multi") startQuiz(shuffle(Q.filter(isMulti)), {mode:"study", title:"複数選択問題"});
+    if(k==="cards") go("cards");
+    if(k==="guide") go("guide");
+    if(k==="setup") go("setup");
+  };
+}
+function bar(label, c, n, color){
+  return `<div class="barrow"><div>${esc(label)}</div><div class="track"><i style="width:${pct(c,n)}%;background:${color}"></i></div><div class="n">${n?pct(c,n)+"%":"—"}</div></div>`;
+}
+
+/* ---------- テスト条件 ---------- */
+let SETUP = { doms:{S:1,R:1,P:1,C:1}, groups:{}, type:"all", n:20, order:"rand", mode:"study", only:"all" };
+try { Object.assign(SETUP, JSON.parse(localStorage.getItem(KEY+"-setup")||"{}")); } catch(e) {}
+function pool(){
+  let p = Q.filter(q=>SETUP.doms[q.d]);
+  const gs = Object.keys(SETUP.groups).filter(g=>SETUP.groups[g]);
+  if (gs.length) p = p.filter(q=>gs.includes(q.g));
+  if (SETUP.type==="single") p = p.filter(q=>!isMulti(q));
+  if (SETUP.type==="multi") p = p.filter(isMulti);
+  if (SETUP.only==="unseen") p = p.filter(q=>!S.ans[q.id]);
+  if (SETUP.only==="weak") p = p.filter(q=>isWeak(q.id));
+  if (SETUP.only==="flag") p = p.filter(q=>S.flag[q.id]);
+  return p;
+}
+function renderSetup(){
+  const radios = (name, opts, cur) => `<div class="seg">${opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}" ${String(cur)===String(v)?"checked":""}>${l}</label>`).join("")}</div>`;
+  $("#app").innerHTML = `
+    <h1>テストの条件</h1>
+    <div class="panel">
+      <fieldset><legend>分野</legend>
+        <div class="row">${DOMS.map(d=>`<label class="chip ${SETUP.doms[d]?"on":""}"><input type="checkbox" data-d="${d}" ${SETUP.doms[d]?"checked":""}>${DOMF[d]}</label>`).join("")}</div>
+      </fieldset>
+      <fieldset><legend>サービス分類で絞り込む <span class="muted small">（何も選ばなければ全分類）</span></legend>
+        <div class="row">${GROUPS.map(g=>`<label class="chip ${SETUP.groups[g]?"on":""}"><input type="checkbox" data-g="${esc(g)}" ${SETUP.groups[g]?"checked":""}>${esc(g)}</label>`).join("")}</div>
+      </fieldset>
+      <fieldset><legend>形式</legend>${radios("type", [["all","すべて"],["single","1つ選ぶ"],["multi","複数選ぶ"]], SETUP.type)}</fieldset>
+      <fieldset><legend>対象</legend>${radios("only", [["all","全問題"],["unseen","未回答のみ"],["weak","苦手のみ"],["flag","★見直しのみ"]], SETUP.only)}</fieldset>
+      <fieldset><legend>問題数</legend>${radios("n", [[10,"10問"],[20,"20問"],[30,"30問"],[65,"65問"],[0,"全部"]], SETUP.n)}</fieldset>
+      <fieldset><legend>並び順</legend>${radios("order", [["rand","ランダム"],["seq","番号順"]], SETUP.order)}</fieldset>
+      <fieldset><legend>モード</legend>${radios("mode", [["study","学習（1問ごとに解説）"],["exam","試験（最後にまとめて採点）"]], SETUP.mode)}</fieldset>
+      <div class="row spread"><span class="muted" id="cnt"></span><button class="btn primary" id="start">開始する</button></div>
+    </div>`;
+  const upd = ()=>{ const n=pool().length; const k = SETUP.n? Math.min(SETUP.n,n) : n; $("#cnt").textContent = `対象 ${n}問 → ${k}問を出題`; $("#start").disabled = !n; try{localStorage.setItem(KEY+"-setup", JSON.stringify(SETUP));}catch(e){} };
+  upd();
+  $("#app").onchange = e=>{
+    const t=e.target;
+    if (t.name) SETUP[t.name] = t.name==="n" ? +t.value : t.value;
+    if (t.dataset.d) { SETUP.doms[t.dataset.d] = t.checked?1:0; t.closest(".chip").classList.toggle("on", t.checked); }
+    if (t.dataset.g) { SETUP.groups[t.dataset.g] = t.checked?1:0; t.closest(".chip").classList.toggle("on", t.checked); }
+    upd();
+  };
+  $("#start").onclick = ()=>{
+    let p = pool();
+    p = SETUP.order==="rand" ? shuffle(p) : [...p].sort((a,b)=>a.no-b.no);
+    if (SETUP.n) p = p.slice(0, SETUP.n);
+    startQuiz(p, {mode:SETUP.mode, title:"演習"});
+  };
+}
+// 模擬試験：65問を分野の比率どおりに選ぶ（問題が足りない分野はある分だけ）
+function startMock(){
+  const want = {S:20, R:17, P:15, C:13};
+  const list = shuffle(DOMS.flatMap(d=>shuffle(Q.filter(q=>q.d===d)).slice(0, want[d])));
+  startQuiz(list, {mode:"exam", title:`模擬試験（${list.length}問）`, limit:Math.round(130*60*list.length/65)});
+}
+
+/* ---------- 出題 ----------
+   session.pick[問題id] は選んだ選択肢の番号の配列。複数選択問題は、必要な数を選んでから「解答する」で確定する */
+function startQuiz(list, opt){
+  if (!list.length) { alert("条件に合う問題がありません。"); return; }
+  session = { list:list.map(q=>q.id), i:0, pick:{}, tmp:[], mode:opt.mode, title:opt.title, limit:opt.limit||0, start:Date.now(), finished:false };
+  go("quiz");
+  if (session.limit) startTimer();
+}
+function startTimer(){ stopTimer(); timerId = setInterval(()=>{ const el=$("#timer"); if(!session) return stopTimer();
+  const left = session.limit - Math.floor((Date.now()-session.start)/1000);
+  if (left<=0){ stopTimer(); alert("試験時間が終了しました。採点します。"); finish(); return; }
+  if (el) el.textContent = fmt(left); }, 1000); }
+function stopTimer(){ if(timerId){clearInterval(timerId); timerId=null;} }
+const fmt = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+
+function renderQuiz(){
+  const s=session, q=QBY[s.list[s.i]], chosen=s.pick[q.id];
+  const answered = chosen!==undefined, reveal = s.mode==="study" && answered;
+  const sel = reveal ? chosen : (s.mode==="exam" ? (chosen||[]) : s.tmp);
+  const need = q.a.length, ok = reveal && isRight(q, chosen);
+  $("#app").innerHTML = `
+    <div class="row spread small muted" style="margin-bottom:6px"><span>${esc(s.title)}　${s.i+1} / ${s.list.length}</span>
+      ${s.limit?`<span>残り <span class="timer" id="timer">${fmt(Math.max(0,s.limit-Math.floor((Date.now()-s.start)/1000)))}</span></span>`:""}</div>
+    <div class="progress"><i style="width:${pct(s.i+1,s.list.length)}%"></i></div>
+    <div class="panel" style="margin-top:14px">
+      <div class="qmeta"><span class="tag ${q.d}">${DOM[q.d]}</span><span>${esc(q.g)}</span><span class="svc">${esc(q.svc)}</span><span style="margin-left:auto">問${q.no}</span></div>
+      <div class="stem">${qfmt(q.q)}</div>
+      ${need>1?`<div class="multi">${need}つ選んでください</div>`:""}
+      <div class="choices">${q.c.map((c,i)=>{
+        let cls="";
+        if(reveal){ if(q.a.includes(i)) cls = chosen.includes(i) ? "ok" : "miss"; else if(chosen.includes(i)) cls="ng"; }
+        else if(sel.includes(i)) cls="sel";
+        return `<button class="choice ${cls}" data-i="${i}" ${reveal?"disabled":""}><span class="k">${KEYS[i]}</span><span>${qfmt(c)}</span></button>`; }).join("")}</div>
+      ${need>1 && s.mode==="study" && !reveal?`<div class="row" style="margin-top:10px"><button class="btn sm primary" id="submit" ${s.tmp.length===need?"":"disabled"}>解答する（${s.tmp.length}/${need}）</button></div>`:""}
+      ${reveal?`<div class="verdict ${ok?"ok":"ng"}">${ok?"正解！":"不正解…"}　正解は ${q.a.map(i=>KEYS[i]).join("・")}</div>
+        <div class="exp">${expHTML(q, "")}</div>
+        ${topicsFor(q).length?`<div class="glinks">📘 要点解説：${topicsFor(q).map(t=>`<a data-topic="${t.id}">${esc(t.t)}</a>`).join("")}</div>`:""}`:""}
+      <div class="navq">
+        <div class="row"><button class="btn sm ghost" id="prev" ${s.i?"":"disabled"}>← 前へ</button>
+          <button class="btn sm ghost" id="flag">${S.flag[q.id]?"★ 見直し登録済み":"☆ 見直しに登録"}</button></div>
+        <div class="row">${s.mode==="exam"?`<button class="btn sm" id="fin">採点する</button>`:""}
+          <button class="btn sm primary" id="next">${s.i===s.list.length-1? (s.mode==="exam"?"採点する":"結果を見る") : "次へ →"}</button></div>
+      </div>
+      ${s.mode==="exam"?`<div class="palette">${s.list.map((id,i)=>`<button data-j="${i}" class="${(s.pick[id]||[]).length===QBY[id].a.length?"done":""} ${i===s.i?"cur":""} ${S.flag[id]?"flag":""}">${i+1}</button>`).join("")}</div>`:""}
+      <p class="small muted" style="margin:14px 0 0">キー操作：<span class="kbd">1</span>〜<span class="kbd">${q.c.length}</span> で選択，<span class="kbd">Enter</span> で解答・次へ</p>
+    </div>`;
+  $("#app").onclick = e=>{
+    const c=e.target.closest(".choice"); if(c && !c.disabled) return choose(+c.dataset.i);
+    const tp=e.target.closest("[data-topic]"); if(tp){ openTopic(tp.dataset.topic); return; }
+    const j=e.target.closest("[data-j]"); if(j){ s.i=+j.dataset.j; s.tmp=[]; return renderQuiz(); }
+    const id=e.target.id || e.target.closest("button")?.id;
+    if(id==="prev"){ s.i--; s.tmp=[]; renderQuiz(); }
+    if(id==="next") next();
+    if(id==="submit") submitMulti();
+    if(id==="fin" && confirm("採点しますか？未解答は不正解になります。")) finish();
+    if(id==="flag"){ if(S.flag[q.id]) delete S.flag[q.id]; else S.flag[q.id]=1; save(); renderQuiz(); }
+  };
+}
+const toggle = (arr, i, max) => arr.includes(i) ? arr.filter(x=>x!==i) : (max===1 ? [i] : arr.length<max ? [...arr, i] : arr);
+function choose(i){
+  const s=session, q=QBY[s.list[s.i]], need=q.a.length;
+  if (s.mode==="study") {
+    if (s.pick[q.id]!==undefined) return;
+    if (need===1) { s.pick[q.id]=[i]; record(q, isRight(q, [i])); }
+    else s.tmp = toggle(s.tmp, i, need);
+  } else {
+    s.pick[q.id] = toggle(s.pick[q.id]||[], i, need);
+  }
+  renderQuiz();
+}
+function submitMulti(){
+  const s=session, q=QBY[s.list[s.i]];
+  if (s.pick[q.id]!==undefined || s.tmp.length!==q.a.length) return;
+  s.pick[q.id] = [...s.tmp].sort(); s.tmp = [];
+  record(q, isRight(q, s.pick[q.id])); renderQuiz();
+}
+function next(){
+  const s=session;
+  if (s.mode==="study" && s.pick[s.list[s.i]]===undefined) { if(!confirm("未解答のまま次へ進みますか？")) return; }
+  s.tmp = [];
+  if (s.i < s.list.length-1) { s.i++; renderQuiz(); window.scrollTo(0,0); }
+  else if (s.mode==="exam") { if(confirm("採点しますか？")) finish(); }
+  else finish();
+}
+function finish(){
+  const s=session; stopTimer(); s.finished=true;
+  if (s.mode==="exam") for (const id of s.list) record(QBY[id], isRight(QBY[id], s.pick[id]));
+  const ok = s.list.filter(id=>isRight(QBY[id], s.pick[id])).length;
+  S.hist.unshift({t:Date.now(), title:s.title, n:s.list.length, ok, sec:Math.round((Date.now()-s.start)/1000)});
+  S.hist = S.hist.slice(0,100); save();
+  go("result");
+}
+document.addEventListener("keydown", e=>{
+  if (e.target.matches("input,select,textarea")) return;
+  if (view==="quiz" && session) {
+    if (/^[1-5]$/.test(e.key)) { const b=document.querySelector(`.choice[data-i="${+e.key-1}"]`); if(b && !b.disabled) choose(+e.key-1); }
+    else if (e.key==="Enter") { e.preventDefault(); if ($("#submit") && !$("#submit").disabled) submitMulti(); else next(); }
+  }
+  if (view==="cards" && CS && CS.deck.length) {
+    if (e.key===" ") { e.preventDefault(); flipCard(); }
+    else if (e.key==="ArrowRight" || e.key==="j") markCard(true);
+    else if (e.key==="ArrowLeft" || e.key==="f") markCard(false);
+  }
+});
+
+/* ---------- 結果 ---------- */
+function renderResult(){
+  const s=session; if(!s){ return go("home"); }
+  const qs=s.list.map(id=>QBY[id]), ok=qs.filter(q=>isRight(q, s.pick[q.id])).length, sc=scaled(ok,qs.length), pass=sc>=PASS;
+  const by = DOMS.map(d=>{ const l=qs.filter(q=>q.d===d); return {d, n:l.length, c:l.filter(q=>isRight(q, s.pick[q.id])).length}; }).filter(x=>x.n);
+  const gs = [...new Set(qs.map(q=>q.g))].map(g=>{ const l=qs.filter(q=>q.g===g); return {g, n:l.length, c:l.filter(q=>isRight(q, s.pick[q.id])).length}; }).sort((a,b)=>a.c/a.n-b.c/b.n);
+  const wrong = qs.filter(q=>!isRight(q, s.pick[q.id]));
+  const need = Math.ceil((PASS-100)/900*qs.length) - ok;
+  $("#app").innerHTML = `
+    <h1>${esc(s.title)} の結果</h1>
+    <div class="panel row spread">
+      <div><div class="score ${pass?"pass":"fail"}">${sc}<span class="small muted"> / 1000</span></div>
+        <div class="muted">${ok} / ${qs.length} 問正解（${pct(ok,qs.length)}%）　${pass?"合格ライン（720点）クリア":"合格ライン（720点）まであと "+need+" 問"}</div>
+        <div class="small muted">スコアは正答率を100〜1000点に換算した目安です</div></div>
+      <div class="row"><button class="btn" id="retry" ${wrong.length?"":"disabled"}>間違えた${wrong.length}問を解き直す</button><button class="btn primary" id="home">ホームへ</button></div>
+    </div>
+    <h2>分野別</h2><div class="panel bars">${by.map(x=>bar(DOMF[x.d],x.c,x.n,`var(--${x.d})`)).join("")}</div>
+    <h2>サービス分類別（苦手な順）</h2><div class="panel bars">${gs.map(x=>bar(x.g+`（${x.c}/${x.n}）`,x.c,x.n,"var(--accent)")).join("")}</div>
+    <h2>全問題の振り返り</h2>
+    <div class="list">${qs.map((q,i)=>{ const c=s.pick[q.id]||[], good=isRight(q, s.pick[q.id]); return `
+      <details class="item"><summary class="row"><b class="${good?"pass":"fail"}">${good?"○":"×"}</b><span>${i+1}. ${esc(q.title)}</span><span class="small muted" style="margin-left:auto">${esc(q.svc)}</span></summary>
+        <div class="stem" style="margin-top:10px">${qfmt(q.q)}</div>
+        ${q.c.map((t,j)=>`<div class="small" style="margin:2px 0;${q.a.includes(j)?"color:var(--ok);font-weight:700":c.includes(j)?"color:var(--ng)":""}">${KEYS[j]} ${qfmt(t)}${q.a.includes(j)?"（正解）":""}${c.includes(j)?"（あなたの解答）":""}</div>`).join("")}
+        ${!c.length?`<div class="small fail">未解答</div>`:""}
+        <div class="exp">${expHTML(q, "small")}</div>
+      </details>`; }).join("")}</div>`;
+  $("#retry").onclick = ()=> startQuiz(wrong, {mode:"study", title:"間違えた問題の解き直し"});
+  $("#home").onclick = ()=> go("home");
+}
+// 解説：「A：…」「B・C：…」で始まる行は選択肢ごとの説明として、記号のチップを付けて表示する
+function expHTML(q, cls){
+  return q.e.map(line=>{
+    const m = line.match(/^([A-E](?:・[A-E])*)：([\s\S]*)$/);
+    if (m){
+      const ks = m[1].split("・"), st = ks.every(k=>q.a.includes(KEYS.indexOf(k))) ? " ok" : "";
+      return `<div class="ech${st} ${cls}"><span class="ek">${ks.join("・")}</span><div>${qfmt(m[2])}</div></div>`;
+    }
+    return `<p class="${cls}">${qfmt(line)}</p>`;
+  }).join("");
+}
+
+/* ---------- 要点解説 ---------- */
+const GUIDE = DATA.guide || [];
+const qText = q => q.title + q.svc + q.q + q.c.join("");
+// 各テーマのキーワードを含む問題を「関連問題」とする
+const REL = Object.fromEntries(GUIDE.map(t=>[t.id, Q.filter(q=>t.kw.some(k=>qText(q).includes(k)))]));
+function topicsFor(q){
+  const txt = qText(q);
+  return GUIDE.map(t=>({t, n:t.kw.filter(k=>txt.includes(k)).length})).filter(x=>x.n)
+    .sort((a,b)=>b.n-a.n || (a.t.d===q.d?-1:1)).slice(0,2).map(x=>x.t);
+}
+let GSET = { q:"", dom:"all", sort:"default", brief:false }, GOPEN = null;
+const BRIEF = new Set(["key","svg","eg","trap","tip","name"]);   // 「要点と図だけ」で表示するブロック
+try { Object.assign(GSET, JSON.parse(localStorage.getItem(KEY+"-guide")||"{}")); GSET.q=""; } catch(e) {}
+function openTopic(id){ GOPEN = id; GSET.q = ""; GSET.dom = "all"; go("guide"); }
+/* 図：guide.json の ["svg", 幅, 高さ, [部品...], 説明] を SVG にする。
+   部品 box/circle/text/arrow/curve/line/poly/dot、スタイル文字列は
+   色（a ok ng w m S R P C）＋ f=塗り d=点線 n=塗りなし b=太字 s=小さい l/r=左/右寄せ u=矢印ラベルを下に */
+const DGC = {a:"var(--accent)", ok:"var(--ok)", ng:"var(--ng)", w:"var(--warn)", m:"var(--muted)", S:"var(--S)", R:"var(--R)", P:"var(--P)", C:"var(--C)",
+             s1:"var(--s1)", s2:"var(--s2)", s3:"var(--s3)", x:"var(--axis)"};
+const DGS = {a:"var(--accent-soft)", ok:"var(--ok-soft)", ng:"var(--ng-soft)", w:"var(--warn-soft)", m:"var(--line)"};
+function dgOpt(s){
+  const t = (s||"").split(/\s+/).filter(Boolean), has = k => t.includes(k);
+  return {c:t.find(k=>DGC[k]), f:has("f"), d:has("d"), n:has("n"), b:has("b"), s:has("s"), l:has("l"), r:has("r"), u:has("u"), h:has("h")};
+}
+const dgTip = (tip, inner, hit) => tip ? `<g class="dgtip" tabindex="0"><title>${esc(tip)}</title>${hit}${inner}</g>` : inner;
+function dgText(x, y, str, o, halo){
+  const lines = String(str).split("\n"), fs = o.s ? 12 : 14, y0 = y - (lines.length-1)*fs*0.6;
+  const st = `fill:${o.c ? DGC[o.c] : "var(--ink)"}` + (halo ? ";paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round" : "");
+  return `<text x="${x}" y="${y0}" font-size="${fs}" font-weight="${o.b?700:400}" text-anchor="${o.l?"start":o.r?"end":"middle"}" dominant-baseline="central" style="${st}">`
+    + lines.map((l,i)=>`<tspan x="${x}" dy="${i?fs*1.2:0}">${esc(l)}</tspan>`).join("") + `</text>`;
+}
+function dgHead(x1, y1, x2, y2, col){
+  const a = Math.atan2(y2-y1, x2-x1), L = 9;
+  const p = [[x2,y2],[x2-L*Math.cos(a-0.42), y2-L*Math.sin(a-0.42)],[x2-L*Math.cos(a+0.42), y2-L*Math.sin(a+0.42)]];
+  return `<polygon points="${p.map(q=>q.map(v=>v.toFixed(1)).join(",")).join(" ")}" style="fill:${col}"/>`;
+}
+function dgStroke(o, w=1.6){ return `stroke:${o.c?DGC[o.c]:"var(--muted)"};stroke-width:${w};fill:none${o.d?";stroke-dasharray:5 4":""}`; }
+function diagram(W, H, items, cap){
+  const out = items.map(it=>{
+    const [k, ...a] = it;
+    if (k==="box" || k==="circle") {
+      const [x,y,w,h,txt,s] = k==="box" ? a : [a[0]-a[2], a[1]-a[2], a[2]*2, a[2]*2, a[3], a[4]], o = dgOpt(s);
+      const fill = o.n ? "none" : o.f && o.c ? DGS[o.c] || "var(--panel)" : "var(--panel)";
+      const shape = k==="box" ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"` : `<circle cx="${x+w/2}" cy="${y+h/2}" r="${w/2}"`;
+      return `${shape} style="fill:${fill};${dgStroke(o,1.4).replace(";fill:none","")}"/>` + (txt ? dgText(x+w/2, y+h/2, txt, {...o, c:null, l:false, r:false}, false) : "");
+    }
+    if (k==="text") { const [x,y,str,s] = a; return dgText(x, y, str, dgOpt(s), true); }
+    if (k==="dot") {
+      const [x,y,s,tip] = a, o = dgOpt(s);
+      return dgTip(tip, `<circle cx="${x}" cy="${y}" r="4.5" style="fill:${o.c?DGC[o.c]:"var(--ink)"};stroke:var(--bg);stroke-width:2"/>`,
+        `<circle cx="${x}" cy="${y}" r="13" style="fill:transparent"/>`);
+    }
+    if (k==="line") { const [x1,y1,x2,y2,s] = a, o = dgOpt(s); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="${dgStroke(o, o.h?1:1.6)}"/>`; }
+    if (k==="poly") { const [pts,s] = a; return `<polyline points="${pts}" style="${dgStroke(dgOpt(s),2)};stroke-linejoin:round;stroke-linecap:round"/>`; }
+    if (k==="bar") {
+      const [x,base,w,h,s,tip] = a, o = dgOpt(s), r = Math.min(4, h/2, w/2), top = base-h;
+      const d = `M${x},${base} V${top+r} Q${x},${top} ${x+r},${top} H${x+w-r} Q${x+w},${top} ${x+w},${top+r} V${base} Z`;
+      return dgTip(tip, `<path d="${d}" style="fill:${o.c?DGC[o.c]:"var(--s1)"}"/>`, `<rect x="${x-4}" y="${top-8}" width="${w+8}" height="${h+8}" style="fill:transparent"/>`);
+    }
+    if (k==="key") {
+      const [x,y,label,s] = a, o = dgOpt(s);
+      return `<line x1="${x}" y1="${y}" x2="${x+18}" y2="${y}" style="stroke:${o.c?DGC[o.c]:"var(--ink)"};stroke-width:3;stroke-linecap:round"/>` + dgText(x+24, y, label, {s:true, l:true}, true);
+    }
+    if (k==="arrow") {
+      const [x1,y1,x2,y2,label,s] = a, o = dgOpt(s), col = o.c ? DGC[o.c] : "var(--muted)";
+      const L = Math.hypot(x2-x1, y2-y1) || 1, ex = x2-(x2-x1)/L*6, ey = y2-(y2-y1)/L*6;
+      return `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="${dgStroke(o)}"/>` + dgHead(x1,y1,x2,y2,col)
+        + (label ? dgText((x1+x2)/2, (y1+y2)/2 + (o.u?14:-10), label, {c:o.c, s:true, b:o.b}, true) : "");
+    }
+    if (k==="curve") {
+      const [x1,y1,cx,cy,x2,y2,label,s] = a, o = dgOpt(s), col = o.c ? DGC[o.c] : "var(--muted)";
+      const mx = (x1+2*cx+x2)/4, my = (y1+2*cy+y2)/4;
+      return `<path d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}" style="${dgStroke(o)}"/>` + dgHead(cx,cy,x2,y2,col)
+        + (label ? dgText(mx, my + (o.u?14:-10), label, {c:o.c, s:true, b:o.b}, true) : "");
+    }
+    return "";
+  }).join("");
+  // 図1枚につき主張は1つ。説明文は図の中に書かず、キャプション（cap）に書く
+  return `<figure class="dg"><svg viewBox="0 0 ${W} ${H}" style="max-width:${Math.round(W*1.3)}px" role="img" aria-label="${esc(cap||"図")}">${out}</svg>${cap?`<figcaption>${esc(cap)}</figcaption>`:""}</figure>`;
+}
+const md = x => esc(x).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+const lis = a => `<ul>${a.map(x=>`<li>${md(x)}</li>`).join("")}</ul>`;
+function block(b){
+  const [type, a, c] = b;
+  if (type==="svg") return `<div class="gh">しくみ図</div>` + diagram(b[1], b[2], b[3], b[4]);
+  if (type==="key") return `<div class="callout key"><b>これだけ覚える</b>${md(a)}</div>`;
+  if (type==="eg") return `<div class="callout eg"><b>たとえると</b>${md(a)}</div>`;
+  if (type==="p") return `<p>${md(a)}</p>`;
+  if (type==="f") return `<pre class="formula">${esc(a)}</pre>`;
+  if (type==="list") return lis(a);
+  if (type==="trap") return `<div class="callout trap"><b>⚠ ひっかけ注意</b>${Array.isArray(a)?lis(a):md(a)}</div>`;
+  if (type==="tip") return `<div class="callout tip"><b>覚え方</b>${md(a)}</div>`;
+  if (type==="pt") return `<div class="callout pt"><b>問題文のキーワード</b>${Array.isArray(a)?lis(a):md(a)}</div>`;
+  // ["name", [[略語の文字, 元の語], ...], 補足]
+  if (type==="name") return `<div class="gname"><div class="gh">名前</div><div class="chips">${a.map(([k,w])=>`<span class="nm"><b>${esc(k)}</b><span>${md(w)}</span></span>`).join("")}</div>${c?`<div class="small">${md(c)}</div>`:""}</div>`;
+  // ["pc", メリット[], デメリット[], 対象]
+  if (type==="pc") return `<div class="gh">メリット・デメリット${b[3]?`（${esc(b[3])}）`:""}</div><div class="gpc"><div><b>○ メリット</b>${lis(a)}</div><div><b>× デメリット</b>${lis(c)}</div></div>`;
+  // ["plus", [[用語, 説明], ...]]
+  if (type==="plus") return `<div class="callout plus"><b>＋α 関連用語</b><dl>${a.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${md(v)}</dd>`).join("")}</dl></div>`;
+  // ["ex", 見出し, 本文]
+  if (type==="ex") return `<div class="callout ex"><b>${esc(a)}</b>${md(c)}</div>`;
+  // ["table", 見出し, 行, 強調する行番号（数値か配列・省略可）, 表の題（省略時「比較表」）]
+  if (type==="table") { const hi = new Set([].concat(b[3] ?? []));
+    return `<div class="gh">${esc(b[4]||"比較表")}</div><div class="tw"><table><thead><tr>${a.map(h=>`<th>${md(h)}</th>`).join("")}</tr></thead><tbody>${c.map((r,i)=>`<tr${hi.has(i)?' class="hi"':""}>${r.map(x=>`<td>${md(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+  return "";
+}
+// カードの本文：「これだけ覚える」を上に、図・名前・覚え方などを左、表・ひっかけ・関連用語を右に置く（狭い画面では1列）
+const GLEFT = new Set(["svg","name","eg","tip","pc","f","p","list","ex"]);
+const GNO = Object.fromEntries(GUIDE.map((t,i)=>[t.id, String(i+1).padStart(2,"0")]));
+function guideBody(bs){
+  const top = bs.filter(b=>b[0]==="key"), rest = bs.filter(b=>b[0]!=="key");
+  const l = rest.filter(b=>GLEFT.has(b[0])), r = rest.filter(b=>!GLEFT.has(b[0]));
+  const col = x => x.map(block).join("");
+  return col(top) + (l.length && r.length ? `<div class="gcols"><div>${col(l)}</div><div>${col(r)}</div></div>` : col(rest));
+}
+function renderGuide(){
+  const k = GSET.q.trim().toLowerCase();
+  let list = GUIDE.filter(t=>(GSET.dom==="all"||t.d===GSET.dom) && (!k || JSON.stringify([t.t,t.en,t.lead,t.b,t.kw]).toLowerCase().includes(k)));
+  const st = t => stats(REL[t.id]);
+  if (GSET.sort==="weak") list = [...list].sort((a,b)=>{ const x=st(a), y=st(b); return (x.n?x.c/x.n:2)-(y.n?y.c/y.n:2) || y.n-x.n; });
+  if (GSET.sort==="level") list = [...list].sort((a,b)=>b.lv-a.lv);
+  // 分類順：分類（g）が初めて出てきた順にまとめる（同じ分類の中はファイルの順）
+  if (GSET.sort==="default") { const gi = [...new Set(GUIDE.map(t=>t.g))]; list = [...list].sort((a,b)=>gi.indexOf(a.g)-gi.indexOf(b.g)); }
+  let html="", last="";
+  for (const t of list) {
+    if (GSET.sort==="default" && t.g!==last) { html += `<div class="gsec">${esc(t.g)}</div>`; last=t.g; }
+    const s = st(t), rel = REL[t.id].length;
+    html += `<details class="topic" id="topic-${t.id}" ${GOPEN===t.id||k?"open":""}>
+      <summary class="${t.d}"><span class="kick">SAA 要点解説 ${GNO[t.id]}｜${esc(DOM[t.d])}</span><span class="lv" title="難しさ">${"★".repeat(t.lv)}${"☆".repeat(3-t.lv)}</span><span class="tt">${esc(t.t)}</span>${t.en?`<span class="en">${esc(t.en)}</span>`:""}<span class="ld">${md(t.lead)}</span><span class="no" aria-hidden="true">${GNO[t.id]}</span></summary>
+      <div class="tb">${guideBody(t.b.filter(b=>!GSET.brief || BRIEF.has(b[0])))}
+        <div class="rel"><span class="small muted">関連する問題 ${rel}問${s.n?`／解いた${s.n}問の正答率 <b class="${pct(s.c,s.n)>=60?"pass":"fail"}">${pct(s.c,s.n)}%</b>`:""}</span>
+          <button class="btn sm primary" data-practice="${t.id}" ${rel?"":"disabled"}>関連問題を解く</button></div>
+      </div></details>`;
+  }
+  $("#app").innerHTML = `
+    <div class="row spread"><h1>要点解説</h1>${session && !session.finished ? `<button class="btn sm" id="gback">← 解いていた問題に戻る</button>`:""}</div>
+    <p class="muted small" style="margin-top:-6px">各テーマは「これだけ覚える」を先頭に、左に図・覚え方、右に比較表・ひっかけ注意・関連用語を置いています（スマホでは縦に並びます）。★が多いほど難しいテーマです。</p>
+    <div class="panel" style="margin-bottom:12px">
+      <input type="search" id="gsq" placeholder="テーマを検索（例：VPC エンドポイント，Aurora，Savings Plans）" value="${esc(GSET.q)}">
+      <div class="row spread" style="margin-top:10px">
+        <div class="row">
+          <select id="gsf">${[["all","全分野"], ...DOMS.map(d=>[d,DOMF[d]])].map(([v,l])=>`<option value="${v}" ${v===GSET.dom?"selected":""}>${l}</option>`).join("")}</select>
+          <select id="gss">${[["default","分類順"],["weak","正答率の低い順"],["level","難しい順"]].map(([v,l])=>`<option value="${v}" ${v===GSET.sort?"selected":""}>${l}</option>`).join("")}</select>
+        </div>
+        <div class="row"><label class="chip ${GSET.brief?"on":""}"><input type="checkbox" id="gbrief" ${GSET.brief?"checked":""}>要点と図だけ</label><button class="btn sm ghost" id="gopen">すべて開く</button><button class="btn sm ghost" id="gclose">すべて閉じる</button></div>
+      </div>
+    </div>
+    <div id="glist">${html || `<div class="empty">該当するテーマがありません</div>`}</div>`;
+  const persist=()=>{ try{localStorage.setItem(KEY+"-guide", JSON.stringify(GSET));}catch(e){} };
+  let timer; $("#gsq").oninput = e=>{ clearTimeout(timer); timer=setTimeout(()=>{ GSET.q=e.target.value; GOPEN=null; renderGuide(); const i=$("#gsq"); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }, 250); };
+  $("#gsf").onchange = e=>{ GSET.dom=e.target.value; persist(); renderGuide(); };
+  $("#gss").onchange = e=>{ GSET.sort=e.target.value; persist(); renderGuide(); };
+  if ($("#gback")) $("#gback").onclick = ()=>go("quiz");
+  $("#gbrief").onchange = e=>{ GSET.brief=e.target.checked; persist(); const open=[...document.querySelectorAll(".topic[open]")].map(d=>d.id); renderGuide(); open.forEach(id=>{ const d=document.getElementById(id); if(d) d.open=true; }); };
+  $("#gopen").onclick = ()=>document.querySelectorAll(".topic").forEach(d=>d.open=true);
+  $("#gclose").onclick = ()=>document.querySelectorAll(".topic").forEach(d=>d.open=false);
+  $("#app").onclick = e=>{ const b=e.target.closest("[data-practice]"); if(!b) return;
+    const t=GUIDE.find(x=>x.id===b.dataset.practice);
+    startQuiz(shuffle(REL[t.id]).slice(0,20), {mode:"study", title:`要点解説：${t.t}`}); };
+  if (GOPEN) { const el=document.getElementById("topic-"+GOPEN); if(el) setTimeout(()=>el.scrollIntoView({block:"start"}),0); GOPEN=null; }
+}
+
+/* ---------- 暗記カード（ライトナー方式） ---------- */
+let CS = null;
+let CSET = { group:"all", only:"todo", dir:"t2d" };
+try { Object.assign(CSET, JSON.parse(localStorage.getItem(KEY+"-cards")||"{}")); } catch(e) {}
+const CARD_GROUPS = [...new Set(CARDS.map(c=>c.g))];
+const inScope = c => CSET.group==="all" || c.g===CSET.group;
+function buildDeck(){
+  let d = CARDS.filter(inScope);
+  if (CSET.only==="todo") d = d.filter(c=>(S.box[c.t]||0)<3);
+  // 習得度の低いカードを先に、同じ段階の中はランダム
+  d = shuffle(d).sort((a,b)=>(S.box[a.t]||0)-(S.box[b.t]||0));
+  CS = { deck:d, i:0, flip:false, good:0, bad:0 };
+}
+function renderCards(){
+  if (!CS) buildDeck();
+  const sel = (id, opts, cur) => `<select id="${id}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  const scope = CARDS.filter(inScope);
+  const learned = scope.filter(c=>(S.box[c.t]||0)>=3).length;
+  const c = CS.deck[CS.i];
+  const front = c ? (CSET.dir==="t2d" ? `<div class="term">${esc(c.t)}</div>` : `<div class="desc">${esc(c.d)}</div>`) : "";
+  const back  = c ? (CSET.dir==="t2d" ? `<div class="term" style="font-size:1.1rem;margin-bottom:10px">${esc(c.t)}</div><div class="desc">${esc(c.d)}</div>` : `<div class="term">${esc(c.t)}</div>`) : "";
+  $("#app").innerHTML = `
+    <h1>暗記カード</h1>
+    <div class="panel">
+      <div class="row">
+        ${sel("cg", [["all","全分類"], ...CARD_GROUPS.map(g=>[g,g])], CSET.group)}
+        ${sel("co", [["todo","未習得のみ"],["all","すべて"]], CSET.only)}
+        ${sel("cd", [["t2d","用語 → 説明"],["d2t","説明 → 用語"]], CSET.dir)}
+      </div>
+      <div class="row spread small muted" style="margin-top:10px"><span>この範囲の習得 ${learned} / ${scope.length}</span><span>${c?`${CS.i+1} / ${CS.deck.length}枚`:""}</span></div>
+      <div class="progress" style="margin-top:4px"><i style="width:${pct(learned,scope.length)}%;background:var(--ok)"></i></div>
+    </div>
+    ${c ? `
+    <div class="card-wrap"><div class="card ${CS.flip?"flip":""}" id="card" role="button" tabindex="0" aria-label="カードをめくる">
+      <div class="face front"><span class="grp">${esc(c.g)}</span>${front}<span class="hint">タップ／スペースキーでめくる</span></div>
+      <div class="face back"><span class="grp">${esc(c.g)}</span>${back}</div>
+    </div></div>
+    <div class="row spread">
+      <button class="btn" id="bad" style="flex:1">まだ <span class="kbd">←</span></button>
+      <div style="flex:0 0 90px"><div class="small muted" style="text-align:center">習得度</div><div class="boxes">${[1,2,3].map(n=>`<i class="${(S.box[c.t]||0)>=n?"on":""}"></i>`).join("")}</div></div>
+      <button class="btn primary" id="good" style="flex:1">覚えた <span class="kbd">→</span></button>
+    </div>` : `
+    <div class="panel empty" style="margin-top:14px"><p><b>この範囲のカードは全部終わりました！</b></p>
+      <p class="small">今回：覚えた ${CS.good}枚／まだ ${CS.bad}枚</p>
+      <div class="row" style="justify-content:center"><button class="btn primary" id="again">もう一周する</button><button class="btn" id="allc">すべてのカードで復習</button></div></div>`}
+    <p class="note">「覚えた」を押すたびに習得度が1段階上がり、3段階で習得済みになります。「まだ」を押すと習得度は0に戻り、デッキの後ろに回ります。</p>`;
+  const persist=()=>{ try{localStorage.setItem(KEY+"-cards", JSON.stringify(CSET));}catch(e){} };
+  $("#cg").onchange=e=>{ CSET.group=e.target.value; persist(); buildDeck(); renderCards(); };
+  $("#co").onchange=e=>{ CSET.only=e.target.value; persist(); buildDeck(); renderCards(); };
+  $("#cd").onchange=e=>{ CSET.dir=e.target.value; persist(); CS.flip=false; renderCards(); };
+  if (c) {
+    $("#card").onclick = flipCard;
+    $("#good").onclick = ()=>markCard(true);
+    $("#bad").onclick = ()=>markCard(false);
+  } else {
+    $("#again").onclick = ()=>{ buildDeck(); renderCards(); };
+    $("#allc").onclick = ()=>{ CSET.only="all"; persist(); buildDeck(); renderCards(); };
+  }
+}
+function flipCard(){ CS.flip=!CS.flip; const el=$("#card"); if(el) el.classList.toggle("flip", CS.flip); }
+function markCard(ok){
+  const c = CS.deck[CS.i]; if(!c) return;
+  if (ok) { S.box[c.t] = Math.min(3,(S.box[c.t]||0)+1); CS.good++; }
+  else { S.box[c.t] = 0; CS.bad++; CS.deck.push(c); }
+  (S.boxT = S.boxT || {})[c.t] = Date.now();      // 端末間の同期で新しい方を採るための時刻
+  save(); CS.i++; CS.flip=false; renderCards();
+}
+
+/* ---------- 用語集 ---------- */
+let GQ = "";
+function renderGloss(){
+  $("#app").innerHTML = `
+    <h1>用語集</h1>
+    <input type="search" id="gq" placeholder="サービス名や説明文で検索（例：DynamoDB，ライフサイクル，暗号化）" value="${esc(GQ)}">
+    <div class="small muted" id="gn" style="margin:8px 0"></div>
+    <div class="gloss" id="gl"></div>`;
+  const draw=()=>{
+    const k=GQ.trim().toLowerCase();
+    const hit = CARDS.filter(c=>!k || (c.t+c.d+c.g).toLowerCase().includes(k));
+    const hl = s=> k? esc(s).replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"), m=>`<mark>${m}</mark>`) : esc(s);
+    $("#gn").textContent = `${hit.length}件`;
+    $("#gl").innerHTML = hit.slice(0,300).map(c=>`<div class="item"><div class="row spread"><b>${hl(c.t)}</b><span class="small muted">${esc(c.g)}　${(S.box[c.t]||0)>=3?"✔ 習得":""}</span></div><div class="small">${hl(c.d)}</div></div>`).join("") || `<div class="empty">見つかりませんでした</div>`;
+  };
+  draw();
+  $("#gq").oninput = e=>{ GQ=e.target.value; draw(); };
+}
+
+/* ---------- 記録 ---------- */
+function renderRecord(){
+  const doms = DOMS.map(d=>{ const l=Q.filter(q=>q.d===d); return {d, tot:l.length, ...stats(l)}; });
+  const groups = GROUPS.map(g=>{ const l=Q.filter(q=>q.g===g); return {g, tot:l.length, ...stats(l)}; });
+  $("#app").innerHTML = `
+    <h1>学習記録</h1>
+    <h2>分野別の進み具合</h2>
+    <div class="panel bars">${doms.map(x=>`<div class="barrow"><div>${esc(DOMF[x.d])}</div><div class="track"><i style="width:${pct(x.n,x.tot)}%;background:var(--${x.d})"></i></div><div class="n">${x.n}/${x.tot}</div></div>`).join("")}</div>
+    <h2>サービス分類別の正答率</h2>
+    <div class="panel bars">${groups.map(x=>bar(`${x.g}（${x.n}/${x.tot}）`, x.c, x.n, "var(--accent)")).join("")}</div>
+    <h2>テスト履歴</h2>
+    <div class="list">${S.hist.length? S.hist.map(h=>`<div class="item row spread"><span>${new Date(h.t).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}　${esc(h.title)}</span><b class="${scaled(h.ok,h.n)>=PASS?"pass":"fail"}">${h.ok}/${h.n}（${scaled(h.ok,h.n)}点）</b></div>`).join("") : `<div class="empty">まだ履歴がありません</div>`}</div>
+    <h2>端末間の同期</h2>
+    <div class="panel">
+      ${!FB_CONFIG ? `<p class="small" style="margin:0">同期の機能はまだ設定されていません（<code>app_src/template.html</code> の <code>FB_CONFIG</code> に Firebase の設定を書くと使えます）。</p>`
+        : !/^https?:$/.test(location.protocol) ? `<p class="small" style="margin:0">ログインして同期する機能は、Web版（GitHub Pages など）で使えます。</p>`
+        : SYNC.user ? `<div class="row spread"><span>🔄 ${esc(SYNC.user.email||"ログイン中")} で同期中：${esc(SYNC.msg || "準備完了")}</span><span class="row"><button class="btn sm" id="syncnow">今すぐ同期</button><button class="btn sm ghost" id="syncoff">ログアウト</button></span></div>`
+        : `<p class="small" style="margin-top:0">Googleアカウントでログインすると、学習記録（解いた問題・カードの習得度・履歴）をデータベース（Firebase）に保存し、同じアカウントでログインした端末どうしで自動的に共有します。記録を読み書きできるのは本人だけです。</p>
+           <div class="row"><button class="btn sm primary" id="syncsave">Googleでログインして同期</button></div>
+           ${SYNC.msg?`<p class="small muted">${esc(SYNC.msg)}</p>`:""}`}
+    </div>
+    <h2>データ</h2>
+    <div class="panel row">
+      <button class="btn sm" id="exp">記録を書き出す（JSON）</button>
+      <label class="btn sm">記録を読み込む<input type="file" id="imp" accept="application/json" hidden></label>
+      <button class="btn sm" id="rst" style="margin-left:auto;color:var(--ng)">すべての記録を消去</button>
+    </div>
+    <p class="note">記録はこのブラウザのlocalStorageにも保存されます。ログインしない端末へ移すときは「書き出す」→「読み込む」を使ってください。</p>`;
+  $("#exp").onclick = ()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})); a.download=`saa-study-${new Date().toISOString().slice(0,10)}.json`; a.click(); };
+  $("#imp").onchange = async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=JSON.parse(await f.text()); S=Object.assign({ans:{},flag:{},box:{},hist:[]}, d); save(); alert("読み込みました"); renderRecord(); }catch(err){ alert("読み込めませんでした："+err.message); } };
+  $("#rst").onclick = ()=>{ if(confirm("解答記録・カードの習得度・履歴をすべて消去します。よろしいですか？")){ S={ans:{},flag:{},box:{},hist:[],resetAt:Date.now()}; save(); CS=null; renderRecord(); } };
+  if ($("#syncsave")) $("#syncsave").onclick = fbLogin;
+  if ($("#syncnow")) $("#syncnow").onclick = ()=>syncNow(true);
+  if ($("#syncoff")) $("#syncoff").onclick = fbLogout;
+  if (FB_CONFIG && !FB && !FBP && !SYNC.failed && /^https?:$/.test(location.protocol)) fb().catch(e=>{ SYNC.failed = true; SYNC.msg = "同期の準備ができませんでした："+fbErr(e); renderRecord(); });
+}
+
+/* ---------- 端末間の同期（Firebase） ----------
+   Googleでログインすると、学習記録 S を Firestore の users/{uid} に保存し、同じアカウントの端末どうしで共有する。
+   端末ごとの記録とは項目単位でマージする：解答は新しい方、カードは更新時刻が新しい方、履歴は和集合。
+   本人以外が読み書きできないことは Firestore のセキュリティルール（app_src/firestore.rules）で保証する。
+   FB_CONFIG が null のあいだは同期の機能を出さない。 */
+// ウェブアプリの設定（公開してよい値。読み書きの制限は Firestore のルールで行う）。null にすると同期の機能を出さない
+const FB_CONFIG = {
+  apiKey: "AIzaSyBXaDaxQ4HnYyUhdGj2cJzguBHL0QLEhW8",
+  authDomain: "saa-study-39a2a.firebaseapp.com",
+  projectId: "saa-study-39a2a",
+  storageBucket: "saa-study-39a2a.firebasestorage.app",
+  messagingSenderId: "937639108719",
+  appId: "1:937639108719:web:0dc72ad661e6601d60ed9a",
+};
+const FB_SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
+const SYNC = { msg:"", busy:false, timer:null, user:null, unsub:null };
+let FB = null, FBP = null;
+const fb = () => FBP || (FBP = fbInit().catch(e=>{ FBP = null; throw e; }));
+async function fbInit(){
+  const [app, A, F] = await Promise.all(["firebase-app","firebase-auth","firebase-firestore"].map(m=>import(FB_SDK+m+".js")));
+  const a = app.initializeApp(FB_CONFIG);
+  let db; try { db = F.initializeFirestore(a, {localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})}); } catch(e) { db = F.getFirestore(a); }
+  FB = { auth:A.getAuth(a), db, A, F };
+  A.onAuthStateChanged(FB.auth, u=>{
+    SYNC.user = u; if (SYNC.unsub) { SYNC.unsub(); SYNC.unsub = null; }
+    if (u) {
+      // 別の端末で書き込まれたら、すぐこの端末の記録にも取り込む
+      SYNC.unsub = F.onSnapshot(userDoc(), snap=>{ if (!snap.metadata.hasPendingWrites) adoptRemote(snap.data()||{}); }, e=>{ SYNC.msg = "同期できませんでした："+fbErr(e); if (view==="record") renderRecord(); });
+      syncNow(false);
+    }
+    if (view==="record") renderRecord();
+  });
+  return FB;
+}
+const userDoc = () => FB.F.doc(FB.db, "users", SYNC.user.uid);
+const fbErr = e => ({
+  "auth/unauthorized-domain":"このサイトのドメインがFirebaseで許可されていません（Authentication → 設定 → 承認済みドメイン）",
+  "auth/popup-closed-by-user":"ログインを中止しました",
+  "auth/operation-not-allowed":"FirebaseでGoogleログインが有効になっていません",
+  "permission-denied":"データベースの読み書きが許可されていません（Firestoreのルールを確認）",
+  "unavailable":"オフラインです（あとで自動的に同期します）",
+}[e.code] || e.code || e.message);
+const remoteState = d => { try { return d.state ? JSON.parse(d.state) : null; } catch(e) { return null; } };
+function adoptRemote(d){
+  const r = remoteState(d);
+  if (r) {
+    const merged = mergeState(S, r);
+    if (JSON.stringify(merged) !== JSON.stringify(S)) {
+      S = merged; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+      if (view==="home" || view==="record") render();
+    }
+  }
+}
+function scheduleSync(){ if (!SYNC.user) return; clearTimeout(SYNC.timer); SYNC.timer = setTimeout(()=>syncNow(false), 3000); }
+// スマホのブラウザはタップの直後でないとポップアップを開かせないので、SDKは起動時か記録画面を開いた時点で読み込んでおく
+function fbLogin(){
+  if (!FB) { alert(SYNC.failed ? SYNC.msg : "準備しています。少し待ってからもう一度押してください"); return; }
+  try { localStorage.setItem(KEY+"-fb", "1"); } catch(e) {}
+  const {A, auth} = FB, p = new A.GoogleAuthProvider();
+  A.signInWithPopup(auth, p)
+    .catch(e => { if (e.code==="auth/popup-blocked" || e.code==="auth/operation-not-supported-in-this-environment") return A.signInWithRedirect(auth, p); throw e; })
+    .catch(e => { SYNC.msg = "ログインできませんでした："+fbErr(e); if (view==="record") renderRecord(); else alert(SYNC.msg); });
+}
+async function fbLogout(){
+  try { localStorage.removeItem(KEY+"-fb"); } catch(e) {}
+  if (FB) await FB.A.signOut(FB.auth);
+  SYNC.msg = "ログアウトしました（この端末の記録はそのまま残ります）"; renderRecord();
+}
+function mergeState(a, b){
+  const reset = Math.max(a.resetAt||0, b.resetAt||0), newer = (x,y)=>((x&&x.t)||0) >= ((y&&y.t)||0) ? x : y;
+  const out = { ans:{}, flag:{...b.flag, ...a.flag}, box:{}, boxT:{}, hist:[], resetAt:reset };
+  for (const id of new Set([...Object.keys(a.ans||{}), ...Object.keys(b.ans||{})])) { const r = newer(a.ans?.[id], b.ans?.[id]); if (r && (r.t||0) >= reset) out.ans[id] = r; }
+  for (const k of new Set([...Object.keys(a.box||{}), ...Object.keys(b.box||{})])) {
+    const ta = a.boxT?.[k]||0, tb = b.boxT?.[k]||0, src = ta >= tb ? a : b, t = Math.max(ta, tb);
+    if (t >= reset || !t) { out.box[k] = src.box?.[k] ?? 0; if (t) out.boxT[k] = t; }
+  }
+  const seen = new Set();
+  for (const h of [...(a.hist||[]), ...(b.hist||[])]) { if (h.t >= reset && !seen.has(h.t)) { seen.add(h.t); out.hist.push(h); } }
+  out.hist.sort((x,y)=>y.t-x.t); out.hist = out.hist.slice(0,100);
+  return out;
+}
+async function syncNow(manual){
+  if (!SYNC.user || SYNC.busy) return;
+  SYNC.busy = true; if (manual) { SYNC.msg = "同期しています…"; if (view==="record") renderRecord(); }
+  try {
+    const {F} = FB, ref = userDoc(), snap = await F.getDoc(ref), d = snap.exists() ? snap.data() : {};
+    const merged = mergeState(S, remoteState(d) || {ans:{}, flag:{}, box:{}, hist:[]}), text = JSON.stringify(merged);
+    if (text !== d.state) await F.setDoc(ref, {state:text, updatedAt:F.serverTimestamp()}, {merge:true});
+    S = merged; try { localStorage.setItem(KEY, text); } catch(e) {}
+    SYNC.msg = `${new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})} に同期しました（解いた問題 ${Object.keys(S.ans).length}問）`;
+    if (view==="home" || view==="record") render();
+  } catch(e) { SYNC.msg = "同期できませんでした：" + fbErr(e); if (view==="record") renderRecord(); }
+  SYNC.busy = false;
+}
+document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") syncNow(false); });
+
+(()=>{
+  render();
+  let on = null; try { on = localStorage.getItem(KEY+"-fb"); } catch(e) {}
+  if (FB_CONFIG && on && /^https?:$/.test(location.protocol)) fb().catch(e=>{ SYNC.failed = true; SYNC.msg = "同期の準備ができませんでした："+fbErr(e); });
+})();
+</script>
+</body>
+</html>
