@@ -1,5 +1,5 @@
 [
-{"id":"iam","g":"セキュリティ・ID","d":"S","lv":2,"t":"IAM の権限はどう決まるか","en":"IAM policy evaluation, SCP, permissions boundary",
+{"id":"iam","g":"セキュリティ・ID","d":"S","lv":2,"ch":2,"sec":"2-2","t":"IAM の権限はどう決まるか","en":"IAM policy evaluation, SCP, permissions boundary",
  "lead":"権限は**全部の関門で許可され、どこでも拒否されていない**ときだけ通る。上限を決める仕組み（SCP・境界）は、それ自体では権限を与えない。",
  "b":[
   ["key","**明示的な Deny が最優先** → 次に SCP・境界などの「上限」→ 最後に Allow があれば許可。何も書かれていなければ暗黙の拒否"],
@@ -15,7 +15,7 @@
  ],
  "kw":["IAM","SCP","サービスコントロールポリシー","アクセス許可の境界","AssumeRole","ルートユーザー","インスタンスプロファイル"]},
 
-{"id":"sgnacl","g":"ネットワーク","d":"S","lv":2,"t":"セキュリティグループとネットワーク ACL","en":"Security group vs Network ACL",
+{"id":"sgnacl","g":"ネットワーク","d":"S","lv":2,"ch":2,"sec":"2-3","t":"セキュリティグループとネットワーク ACL","en":"Security group vs Network ACL",
  "lead":"どちらも VPC のファイアウォールだが、**付ける単位**と**戻りの通信の扱い**が違う。",
  "b":[
   ["key","セキュリティグループ＝**インスタンス単位・ステートフル・許可だけ**。ネットワーク ACL＝**サブネット単位・ステートレス・許可と拒否**"],
@@ -37,7 +37,7 @@
  ],
  "kw":["セキュリティグループ","ネットワーク ACL","0.0.0.0/0","プライベートサブネット"]},
 
-{"id":"vpce","g":"ネットワーク","d":"S","lv":2,"t":"VPC エンドポイントでインターネットを通らずに AWS のサービスへ","en":"Gateway endpoint / Interface endpoint (PrivateLink)",
+{"id":"vpce","g":"ネットワーク","d":"S","lv":2,"ch":2,"sec":"2-3","t":"VPC エンドポイントでインターネットを通らずに AWS のサービスへ","en":"Gateway endpoint / Interface endpoint (PrivateLink)",
  "lead":"プライベートサブネットから AWS のサービスを使うとき、NAT ゲートウェイを通さずに済ませる方法。**S3 と DynamoDB は無料のゲートウェイ型**がある。",
  "b":[
   ["key","S3・DynamoDB → **ゲートウェイ型（無料、ルートテーブル）**。それ以外のサービスやオンプレミスからの利用 → **インターフェイス型（PrivateLink、有料、ENI）**"],
@@ -60,7 +60,7 @@
  ],
  "kw":["VPC エンドポイント","ゲートウェイ","PrivateLink","NAT ゲートウェイ","SourceVpce"]},
 
-{"id":"encrypt","g":"セキュリティ・ID","d":"S","lv":2,"t":"保存データの暗号化と鍵の管理","en":"SSE-S3 / SSE-KMS / SSE-C, KMS, CloudHSM",
+{"id":"encrypt","g":"セキュリティ・ID","d":"S","lv":2,"ch":2,"sec":"2-4","t":"保存データの暗号化と鍵の管理","en":"SSE-S3 / SSE-KMS / SSE-C, KMS, CloudHSM",
  "lead":"「鍵の利用を監査したい」「鍵の利用者を制御したい」が出たら KMS のカスタマー管理キー。",
  "b":[
   ["key","監査・制御が必要 → **SSE-KMS（カスタマー管理キー）**。手間なく暗号化だけ → **SSE-S3**。鍵を完全に自分だけで持つ → **CloudHSM**"],
@@ -74,7 +74,7 @@
  ],
  "kw":["KMS","SSE","暗号化","CloudHSM","Secrets Manager","Certificate Manager"]},
 
-{"id":"secdetect","g":"セキュリティ・ID","d":"S","lv":1,"t":"似た名前のセキュリティサービスの見分け方","en":"GuardDuty / Inspector / Macie / Config / Security Hub / Detective",
+{"id":"secdetect","g":"セキュリティ・ID","d":"S","lv":1,"ch":2,"sec":"2-5","t":"似た名前のセキュリティサービスの見分け方","en":"GuardDuty / Inspector / Macie / Config / Security Hub / Detective",
  "lead":"問題文が「何を見つけたいか」で選ぶ。**脅威・脆弱性・機密データ・設定**の 4 つを区別する。",
  "b":[
   ["key","脅威 → **GuardDuty**、脆弱性 → **Inspector**、個人情報 → **Macie**、設定の準拠 → **Config**、まとめて見る → **Security Hub**"],
@@ -90,7 +90,7 @@
  ],
  "kw":["GuardDuty","Inspector","Macie","AWS Config","Security Hub","Detective","CloudTrail"]},
 
-{"id":"dr","g":"信頼性の設計","d":"R","lv":2,"t":"DR 戦略と RPO・RTO","en":"Backup & restore / Pilot light / Warm standby / Multi-site",
+{"id":"dr","g":"信頼性の設計","d":"R","lv":2,"ch":3,"sec":"3-1","t":"DR 戦略と RPO・RTO","en":"Backup & restore / Pilot light / Warm standby / Multi-site",
  "lead":"要件の RPO・RTO と費用の兼ね合いで 4 つの戦略から選ぶ。**左ほど安く、右ほど速く復旧**できる。",
  "b":[
   ["key","RPO＝**どこまでのデータを失ってよいか**、RTO＝**どれだけの時間で戻すか**。費用の安い順にバックアップと復元 → パイロットライト → ウォームスタンバイ → マルチサイト"],
@@ -109,7 +109,7 @@
  ],
  "kw":["DR","災害対策","RPO","RTO","パイロットライト","ウォームスタンバイ","Global Database","リージョン"]},
 
-{"id":"rdsha","g":"データベース","d":"R","lv":2,"t":"マルチ AZ とリードレプリカの違い","en":"RDS Multi-AZ vs Read Replica, Aurora",
+{"id":"rdsha","g":"データベース","d":"R","lv":2,"ch":3,"sec":"3-5","t":"マルチ AZ とリードレプリカの違い","en":"RDS Multi-AZ vs Read Replica, Aurora",
  "lead":"マルチ AZ は**可用性**、リードレプリカは**読み取りの性能**のため。目的が違う。",
  "b":[
   ["key","障害時の自動フェイルオーバー → **マルチ AZ**（同期・スタンバイは読めない）。読み取りの負荷分散 → **リードレプリカ**（非同期・読める・昇格は手動）"],
@@ -125,7 +125,7 @@
  ],
  "kw":["マルチ AZ","リードレプリカ","Aurora","RDS","フェイルオーバー","リーダーエンドポイント"]},
 
-{"id":"decouple","g":"アプリケーション統合","d":"R","lv":2,"t":"SQS・SNS・EventBridge・Kinesis の使い分け","en":"Decoupling with queues, topics, event buses and streams",
+{"id":"decouple","g":"アプリケーション統合","d":"R","lv":2,"ch":3,"sec":"3-3","t":"SQS・SNS・EventBridge・Kinesis の使い分け","en":"Decoupling with queues, topics, event buses and streams",
  "lead":"「1 件を 1 人が処理」ならキュー、「1 件を全員に配る」ならトピック、「大量の流れを複数で読み、読み直す」ならストリーム。",
  "b":[
   ["key","ためて処理 → **SQS**、配る → **SNS**、ルールで振り分け → **EventBridge**、リアルタイムの大量データを複数で読む・読み直す → **Kinesis Data Streams**"],
@@ -141,7 +141,7 @@
  ],
  "kw":["SQS","SNS","EventBridge","Kinesis","キュー","ファンアウト","可視性タイムアウト","FIFO","Step Functions"]},
 
-{"id":"r53","g":"信頼性の設計","d":"R","lv":1,"t":"Route 53 のルーティングポリシー","en":"Simple / Weighted / Latency / Failover / Geolocation / Geoproximity",
+{"id":"r53","g":"信頼性の設計","d":"R","lv":1,"ch":3,"sec":"3-2","t":"Route 53 のルーティングポリシー","en":"Simple / Weighted / Latency / Failover / Geolocation / Geoproximity",
  "lead":"「何を基準に返す値を変えたいか」でポリシーを選ぶ。",
  "b":[
   ["key","障害時に切り替え → **フェイルオーバー**、割合で分ける → **加重**、速いリージョンへ → **レイテンシー**、国で分ける → **位置情報**"],
@@ -157,7 +157,7 @@
  ],
  "kw":["Route 53","フェイルオーバールーティング","加重","レイテンシー","位置情報"]},
 
-{"id":"elbcdn","g":"ネットワーク","d":"P","lv":2,"t":"ロードバランサーとエッジの使い分け","en":"ALB / NLB / GWLB, CloudFront / Global Accelerator",
+{"id":"elbcdn","g":"ネットワーク","d":"P","lv":2,"ch":4,"sec":"4-2","t":"ロードバランサーとエッジの使い分け","en":"ALB / NLB / GWLB, CloudFront / Global Accelerator",
  "lead":"HTTP かどうか、固定 IP が要るか、キャッシュできるかで選ぶ。",
  "b":[
   ["key","HTTP のパス・ホストで振り分け → **ALB**、TCP/UDP・超低遅延・固定 IP → **NLB**、静的コンテンツを世界に → **CloudFront**、TCP/UDP を世界に・固定 IP → **Global Accelerator**"],
@@ -172,7 +172,7 @@
  ],
  "kw":["ALB","NLB","Application Load Balancer","Network Load Balancer","CloudFront","Global Accelerator","Transfer Acceleration"]},
 
-{"id":"storage","g":"ストレージ","d":"P","lv":2,"t":"EBS・EFS・FSx・インスタンスストアの選び方","en":"Block, file and instance storage",
+{"id":"storage","g":"ストレージ","d":"P","lv":2,"ch":4,"sec":"4-4","t":"EBS・EFS・FSx・インスタンスストアの選び方","en":"Block, file and instance storage",
  "lead":"「1 台から使う」か「多数で共有する」か、OS は何か、で選ぶ。",
  "b":[
   ["key","1 台のブロックストレージ → **EBS**、Linux で共有 → **EFS**、Windows で共有 → **FSx for Windows**、HPC → **FSx for Lustre**、一時データで最速 → **インスタンスストア**"],
@@ -186,7 +186,7 @@
  ],
  "kw":["EBS","EFS","FSx","インスタンスストア","IOPS","gp3","io2"]},
 
-{"id":"dbselect","g":"データベース","d":"P","lv":2,"t":"データベースの選び方","en":"RDS / Aurora / DynamoDB / ElastiCache / Redshift and more",
+{"id":"dbselect","g":"データベース","d":"P","lv":2,"ch":4,"sec":"4-5","t":"データベースの選び方","en":"RDS / Aurora / DynamoDB / ElastiCache / Redshift and more",
  "lead":"データの形（表・キーバリュー・グラフ・ドキュメント）と使い方（業務処理か分析か）で選ぶ。",
  "b":[
   ["key","リレーショナル → **RDS / Aurora**、キーバリューで大規模・低遅延 → **DynamoDB**、キャッシュ → **ElastiCache / DAX**、分析 → **Redshift**（S3 をその場で → **Athena**）"],
@@ -204,7 +204,7 @@
  ],
  "kw":["DynamoDB","ElastiCache","DAX","Redshift","Athena","Neptune","DocumentDB","Aurora"]},
 
-{"id":"s3class","g":"ストレージ","d":"C","lv":2,"t":"S3 のストレージクラスとライフサイクル","en":"S3 storage classes and lifecycle",
+{"id":"s3class","g":"ストレージ","d":"C","lv":2,"ch":5,"sec":"5-2","t":"S3 のストレージクラスとライフサイクル","en":"S3 storage classes and lifecycle",
  "lead":"**どのくらいの頻度で読むか**と**取り出しにどれだけ待てるか**で選ぶ。分からなければ Intelligent-Tiering。",
  "b":[
   ["key","よく読む → **Standard**、たまに読むがすぐ欲しい → **Standard-IA**、頻度が読めない → **Intelligent-Tiering**、年 1 回・半日待てる → **Glacier Deep Archive**"],
@@ -221,7 +221,7 @@
  ],
  "kw":["S3 Standard","Standard-IA","Intelligent-Tiering","Glacier","ライフサイクル","One Zone"]},
 
-{"id":"ec2price","g":"コスト最適化","d":"C","lv":2,"t":"EC2 の購入オプション","en":"On-Demand / Savings Plans / Reserved / Spot / Dedicated",
+{"id":"ec2price","g":"コスト最適化","d":"C","lv":2,"ch":5,"sec":"5-2","t":"EC2 の購入オプション","en":"On-Demand / Savings Plans / Reserved / Spot / Dedicated",
  "lead":"**ずっと動くか**、**中断されてもよいか**、**変更の柔軟性が要るか**で選ぶ。",
  "b":[
   ["key","中断 OK → **スポット**（最大 90% 引き）、ずっと動く＋柔軟に → **Compute Savings Plans**、短期・予測不能 → **オンデマンド**、ライセンスで物理サーバー専有 → **Dedicated Hosts**"],
@@ -235,5 +235,230 @@
   ["trap",["常時の最低限は Savings Plans/RI、増える分はオンデマンドやスポット、と**組み合わせる**のが正解になりやすい","特定の AZ で容量を確保したいだけ → **オンデマンドキャパシティー予約**（割引なし、期間の約束なし）"]],
   ["plus",[["Compute Optimizer","使用状況から適切なサイズを提案"],["AWS Budgets","予算を超えそうになったら通知"],["コスト配分タグ","部門別・プロジェクト別に費用を集計"]]]
  ],
- "kw":["Savings Plans","リザーブドインスタンス","スポット","オンデマンド","Dedicated Hosts","購入"]}
+ "kw":["Savings Plans","リザーブドインスタンス","スポット","オンデマンド","Dedicated Hosts","購入"]},
+
+{"id":"wa","g":"設計の考え方","d":"R","lv":1,"ch":1,"sec":"1-1","t":"Well-Architected フレームワークの 6 本の柱","en":"AWS Well-Architected Framework: six pillars",
+ "lead":"設計の良し悪しを 6 つの観点で見直すための考え方。問題文の「要件」は、ほぼどれかの柱に対応している。",
+ "b":[
+  ["key","6 本の柱＝**運用上の優秀性・セキュリティ・信頼性・パフォーマンス効率・コスト最適化・持続可能性**。SAA の 4 分野は、このうちセキュリティ・信頼性・パフォーマンス効率・コスト最適化に対応する"],
+  ["table",["柱","問われること","代表的な設計原則"],[["運用上の優秀性","運用と改善を続けられるか","運用をコードで行う／小さく頻繁に変更する／失敗から学ぶ"],["セキュリティ","情報とシステムを守れるか","最小権限／すべての層で対策／追跡できるようにする／データを保護する"],["信頼性","障害から自動で回復できるか","自動復旧／復旧手順のテスト／水平スケール／キャパシティを推測しない"],["パフォーマンス効率","資源を効率よく使えるか","マネージドサービスを使う／数分で世界へ展開／サーバーレス／頻繁に実験"],["コスト最適化","無駄なく価値を出せるか","消費モデル（使った分だけ払う）／費用の可視化と配分／差別化につながらない作業をやめる"],["持続可能性","環境への影響を抑えられるか","使用率を上げる／マネージドサービスで共有する／不要なデータを持たない"]],[],"6 本の柱"],
+  ["tip","問題文の「最も費用対効果が高い」はコスト最適化、「運用の負荷が最も低い」は運用上の優秀性（マネージドサービスを選ぶ）を指すことが多い。"],
+  ["trap",["「キャパシティを推測しない」は、需要に合わせて増減させる（Auto Scaling など）という意味。最大負荷に合わせて最初から確保する選択肢は誤り","便利だからと広い権限を付ける選択肢は、セキュリティの「最小権限」に反する"]],
+  ["plus",[["Well-Architected Tool","自分のワークロードを質問に答えて評価し、改善点を出すツール"],["レンズ","サーバーレスや SaaS など、分野ごとの追加の観点"]]]
+ ],
+ "kw":["Well-Architected","設計原則","の柱","持続可能性","運用上の優秀性"]},
+
+{"id":"vpcbasic","g":"ネットワーク","d":"S","lv":1,"ch":1,"sec":"1-2","t":"VPC の基本：サブネット・ルートテーブル・ゲートウェイ","en":"VPC, subnets, route tables, internet gateway, NAT gateway",
+ "lead":"サブネットが「パブリック」か「プライベート」かは、**ルートテーブルにインターネットゲートウェイへの経路があるか**で決まる。",
+ "b":[
+  ["key","VPC はリージョンの中、サブネットは **1 つの AZ** の中。パブリックサブネット＝0.0.0.0/0 → IGW のルートがある。プライベートから外に出るには **NAT ゲートウェイ（パブリックサブネットに置く）** を使う"],
+  ["svg",560,260,[["box",200,4,160,30,"インターネット","m"],["box",10,70,540,180,"","m d n"],["text",22,86,"VPC","l s m"],["box",170,56,220,28,"インターネットゲートウェイ","ok f"],["arrow",280,34,280,56,"",""],["box",30,100,240,140,"","ok d n"],["text",40,116,"パブリックサブネット","l s ok"],["box",50,150,90,44,"ALB","ok f"],["box",160,150,90,44,"NAT GW","ok f"],["box",300,100,230,140,"","a d n"],["text",415,116,"プライベートサブネット","s a"],["box",365,150,100,44,"EC2","a f"],["arrow",250,84,110,150,"",""],["arrow",365,172,250,172,"外向きだけ","a"]],"パブリックサブネットには IGW へのルートがある。プライベートのインスタンスは NAT ゲートウェイ経由で外へ出る（外からは入れない）"],
+  ["table",["部品","役割","覚えどころ"],[["インターネットゲートウェイ（IGW）","VPC とインターネットをつなぐ","VPC に 1 つ。冗長化は AWS が行う"],["NAT ゲートウェイ","プライベートからの外向きの通信だけを通す","AZ ごとに置くと AZ 障害に強い。外からの接続は受けない"],["ルートテーブル","宛先ごとの経路を決める","サブネットごとに 1 つを関連付ける"],["Elastic IP アドレス","固定のパブリック IPv4 アドレス","パブリック IPv4 アドレスは使っていなくても料金がかかる"],["Egress-only インターネットゲートウェイ","IPv6 の外向きの通信だけを許可","IPv6 版の NAT のような役割"]],[],"VPC の部品"],
+  ["trap",["NAT ゲートウェイは **パブリックサブネット** に置く（プライベートに置くと外に出られない）","VPC ピアリングは **推移的なルーティングができない**。A–B、B–C をつないでも A–C は通信できない","サブネットは AZ をまたげない。複数の AZ に置くには AZ ごとにサブネットを作る"]],
+  ["plus",[["VPC ピアリング","2 つの VPC を 1 対 1 でつなぐ。CIDR が重なっているとつなげない"],["NAT インスタンス","EC2 で作る NAT。今は管理の要らない NAT ゲートウェイが基本"],["Amazon VPC IPAM","IP アドレスの割り当てを組織全体で管理する"]]]
+ ],
+ "kw":["NAT ゲートウェイ","インターネットゲートウェイ","パブリックサブネット","ルートテーブル","VPC ピアリング","Elastic IP"]},
+
+{"id":"hybrid","g":"ネットワーク","d":"R","lv":2,"ch":1,"sec":"1-2","t":"オンプレミスや他の VPC との接続","en":"Site-to-Site VPN, Direct Connect, Transit Gateway, PrivateLink",
+ "lead":"**品質と帯域なら Direct Connect、すぐに安くなら VPN、多数をつなぐなら Transit Gateway**。",
+ "b":[
+  ["key","Direct Connect＝専用線（安定・低遅延、開通まで時間がかかる）、Site-to-Site VPN＝インターネット上の IPsec（すぐ使える・安い）。VPC が多いときは **Transit Gateway** をハブにする"],
+  ["svg",560,150,[["box",10,40,130,74,"オンプレミス","m"],["box",420,40,130,74,"Transit Gateway\n／仮想プライベート\nゲートウェイ","a f"],["arrow",140,60,420,60,"Direct Connect（専用線）","a b"],["arrow",140,96,420,96,"Site-to-Site VPN（インターネット＋IPsec）","d u"]],"安定した帯域と低い遅延は Direct Connect、すぐ安く始めるなら VPN。DX の予備に VPN を組み合わせる構成も多い"],
+  ["table",["方式","特徴","向いている場面"],[["Site-to-Site VPN","インターネット経由で暗号化。2 本のトンネルで冗長","すぐに必要、費用を抑えたい、DX の予備"],["Direct Connect","専用線。帯域が安定し遅延が小さい。既定では暗号化されない（必要なら MACsec や VPN を重ねる）","大量のデータ、安定した品質"],["Transit Gateway","VPC・VPN・DX をつなぐハブ。経路を一元管理","多数の VPC やアカウント"],["VPC ピアリング","2 つの VPC を直接つなぐ。追加の機器が要らない","少数の VPC"],["PrivateLink（インターフェイスエンドポイント）","特定のサービスだけを別の VPC に公開","提供側と利用側の VPC が別で、CIDR が重なる場合も"]],[],"接続方式"],
+  ["trap",["Direct Connect は申し込みから開通まで **数週間** かかることがある。「すぐに」なら VPN","DX の冗長化は **別の DX ロケーション** に 2 本目。費用を抑えるなら予備は VPN","「VPC が数十個」「推移的に通信したい」→ ピアリングではなく Transit Gateway"]],
+  ["plus",[["Direct Connect ゲートウェイ","1 つの DX 接続から複数リージョンの VPC につなぐ"],["Client VPN","社員の PC から VPC へリモート接続するマネージドな VPN"],["Accelerated Site-to-Site VPN","AWS のグローバルネットワークを使って VPN の品質を上げる"]]]
+ ],
+ "kw":["Direct Connect","Site-to-Site VPN","Transit Gateway","オンプレミス","PrivateLink","専用線"]},
+
+{"id":"compute","g":"コンピューティング","d":"P","lv":1,"ch":1,"sec":"1-4","t":"コンピューティングの選び方：EC2・コンテナ・サーバーレス","en":"EC2 / ECS / EKS / Fargate / Lambda / Elastic Beanstalk",
+ "lead":"**管理したくないほどサーバーレス寄り**に選ぶ。ただし実行時間や OS の自由度などの制約を確かめてから。",
+ "b":[
+  ["key","管理の手間が少ない順に **Lambda（関数）→ Fargate（コンテナ）→ ECS／EKS on EC2 → EC2**。Lambda の 1 回の実行は最大 30 分。長時間・常駐の処理はコンテナか EC2"],
+  ["table",["選択肢","利用者が管理するもの","向いている処理"],[["EC2","OS から上のすべて","OS やミドルウェアを自由に選びたい、ライセンスの制約がある"],["ECS／EKS on EC2","コンテナと、それを動かす EC2","コンテナを大量に安く動かす（ホストも管理できる）"],["ECS／EKS on Fargate","コンテナだけ","サーバーを管理せずにコンテナを動かす"],["Lambda","関数のコードだけ","イベントをきっかけに動く短い処理、不規則なリクエスト"],["Elastic Beanstalk","アプリケーションのコード（基盤は自動で作られる）","Web アプリケーションを手早く公開する"]],[],"選択肢の比較"],
+  ["trap",["「Kubernetes をそのまま使いたい」→ **EKS**。それ以外のコンテナは ECS が第一候補","Lambda の上限を超える長いバッチは、Fargate や AWS Batch を使う","「サーバーの管理をしたくない」のに EC2 を選ぶ選択肢は誤りになりやすい（OS の管理が残る）"]],
+  ["plus",[["AWS Batch","大量のバッチジョブのキューと実行環境を管理する"],["App Runner","コンテナやソースコードから Web アプリを自動でデプロイ・スケール"],["Lightsail","固定料金のシンプルな仮想サーバー"]]]
+ ],
+ "kw":["Fargate","ECS","EKS","Elastic Beanstalk","コンテナ","AWS Batch"]},
+
+{"id":"s3basic","g":"ストレージ","d":"P","lv":1,"ch":1,"sec":"1-5","t":"S3 の基本と性能","en":"Amazon S3 basics, multipart upload, Transfer Acceleration, prefixes",
+ "lead":"S3 は **容量に上限のないオブジェクトストレージ**。ファイルシステムではないので、ファイルの一部の書き換えや普通のマウントはできない。",
+ "b":[
+  ["key","耐久性は **99.999999999%（イレブンナイン）**。大きなファイルは **マルチパートアップロード**（1 回の PUT は 5 GB まで）。性能の上限はプレフィックスごと（毎秒、書き込み 3,500／読み取り 5,500 リクエスト）"],
+  ["table",["機能","何をするか","使う場面"],[["マルチパートアップロード","分割して並列に送る。失敗した部分だけ送り直す","100 MB を超えるファイル（5 GB を超えるなら必須）"],["Transfer Acceleration","近くのエッジロケーション経由で速く転送","遠い拠点からのアップロード"],["バイト範囲の取得","オブジェクトの一部だけを並列に読む","大きなファイルを速くダウンロード"],["イベント通知","作成・削除をきっかけに Lambda・SQS・SNS・EventBridge へ通知","アップロード後の自動処理"],["静的 Web サイトホスティング","HTML などをそのまま公開","静的サイト、障害時のお知らせページ"]],[],"S3 の主な機能"],
+  ["trap",["S3 は **強い整合性**（書き込んだ直後の読み取りで最新のデータが返る）","EC2 から共有ファイルとして読み書きしたいなら S3 ではなく EFS や FSx","HTTP 503（Slow Down）が出たら **プレフィックスを分けて** 並列化する"]],
+  ["plus",[["S3 Express One Zone","1 つの AZ で 1 桁ミリ秒の低遅延を出す高性能なクラス"],["Mountpoint for Amazon S3","S3 をファイルのように読むためのクライアント（既存ファイルの書き換えはできない）"]]]
+ ],
+ "kw":["マルチパート","Transfer Acceleration","プレフィックス","イベント通知","静的 Web サイト","503"]},
+
+{"id":"analytics","g":"分析","d":"P","lv":2,"ch":1,"sec":"1-7","t":"データ分析サービスの使い分け","en":"Athena / Glue / EMR / Redshift / Kinesis / QuickSight / Lake Formation",
+ "lead":"**保存は S3、カタログは Glue、その場の検索は Athena、本格的な集計は Redshift、可視化は QuickSight** が基本の組み合わせ。",
+ "b":[
+  ["key","サーバー不要で S3 を SQL 検索＝**Athena**、サーバーレスの ETL＝**Glue**、Spark・Hadoop の大規模処理＝**EMR**、データウェアハウス＝**Redshift**、リアルタイムのデータの流れ＝**Kinesis**"],
+  ["table",["サービス","役割","問題文のキーワード"],[["Athena","S3 のデータを SQL でその場で検索（読んだデータ量で課金）","「サーバー不要」「アドホックな分析」"],["Glue","ETL とデータカタログ（クローラーがテーブル定義を作る）","「形式を変換」「カタログ」"],["EMR","Spark・Hadoop などのクラスター","「既存の Spark ジョブ」「大規模な処理」"],["Redshift","列指向のデータウェアハウス。Spectrum で S3 も検索できる","「BI」「複雑な集計を速く」"],["Kinesis Data Streams","リアルタイムのデータを複数のアプリで処理","「リアルタイム」「順序」「再処理」"],["Amazon Data Firehose","ストリームを S3・Redshift などへ届ける（変換も可）","「ほぼリアルタイムに保存」「管理不要」"],["QuickSight","BI のダッシュボード","「可視化」「ダッシュボード」"],["Lake Formation","データレイクの権限を列や行の単位で管理","「データレイクのアクセス制御」"]],[],"分析サービス"],
+  ["trap",["Athena の費用は **読んだデータの量** で決まる。Parquet などの列指向形式・圧縮・パーティション分割で安く速くなる","Firehose はバッファしてから届ける **ほぼリアルタイム**。独自の処理アプリや再処理が必要なら Data Streams","Kinesis Data Analytics は Amazon Managed Service for Apache Flink に名前が変わった"]]
+ ],
+ "kw":["Athena","Glue","EMR","Redshift","QuickSight","Lake Formation"]},
+
+{"id":"iac","g":"管理・ガバナンス","d":"R","lv":2,"ch":1,"sec":"1-8","t":"構成管理とデプロイの自動化","en":"CloudFormation / StackSets / CDK / CodePipeline / CodeDeploy / Elastic Beanstalk",
+ "lead":"**同じ環境を何度でも同じように作れる**ことが、障害からの復旧と変更の安全性を高める。",
+ "b":[
+  ["key","インフラをテンプレート（コード）で作る＝**CloudFormation**（CDK はプログラミング言語で書いて CloudFormation に変換する）。複数のアカウント・リージョンへ＝**StackSets**。アプリのデプロイ＝**CodeDeploy**、一連の流れ＝**CodePipeline**"],
+  ["table",["サービス","役割"],[["CloudFormation","テンプレートからリソースを作成・変更・削除。変更セットで事前に確認、ドリフト検出で手作業の変更を見つける"],["CloudFormation StackSets","1 つのテンプレートを複数のアカウント・リージョンに展開"],["AWS CDK","TypeScript や Python でインフラを定義する"],["CodePipeline／CodeBuild","ビルド・テスト・デプロイの流れを自動化"],["CodeDeploy","EC2・Lambda・ECS へのデプロイ（インプレース、ブルー／グリーン）"],["Elastic Beanstalk","コードを置くだけで実行環境（ALB・Auto Scaling など）を作る"]],[],"自動化のサービス"],
+  ["table",["デプロイの方式","停止時間","元に戻しやすさ"],[["一括（All at once）","あり","遅い（もう一度デプロイし直す）"],["ローリング","なし（一時的に台数が減る）","中"],["ブルー／グリーン","なし","すぐ戻せる（切り替えを戻すだけ）"],["カナリア","なし","一部の利用者だけで先に確かめられる"]],2,"デプロイの方式"],
+  ["trap",["CloudFormation のスタックを消すと、作ったリソースも消える。残したいデータベースには **DeletionPolicy（Retain／Snapshot）** を付ける","手作業で変えたリソースは **ドリフト検出** で見つける"]]
+ ],
+ "kw":["CloudFormation","StackSets","CodeDeploy","ブルー／グリーン","CodePipeline","テンプレート"]},
+
+{"id":"ops","g":"管理・ガバナンス","d":"S","lv":1,"ch":1,"sec":"1-9","t":"監視と運用管理のサービス","en":"CloudWatch / CloudTrail / Config / Systems Manager / EventBridge",
+ "lead":"**数値は CloudWatch、誰が何をしたかは CloudTrail、設定がどうなっているかは Config、サーバーの操作は Systems Manager**。",
+ "b":[
+  ["key","CloudWatch＝メトリクス・ログ・アラーム、CloudTrail＝**API の操作の記録**、Config＝**リソースの設定の履歴と規則への準拠**、Systems Manager＝パッチ・コマンドの一斉実行・Session Manager"],
+  ["table",["サービス","わかること・できること","典型的な問題文"],[["CloudWatch メトリクス／アラーム","CPU などの数値と、しきい値での通知・自動アクション","「CPU が 80% を超えたら」"],["CloudWatch Logs","アプリや OS のログを集めて検索・保管","「ログを集めて調べる」"],["CloudWatch エージェント","メモリやディスクの使用率など OS の中の値を送る","「メモリ使用率を監視したい」"],["CloudTrail","誰が・いつ・どこから API を呼んだか","「誰が削除したか」"],["AWS Config","設定の変更履歴、規則の評価、自動修復","「規則に違反した設定を検出」"],["Systems Manager","パッチ適用、Run Command、Session Manager、Parameter Store","「SSH なしで」「一斉にパッチ」"],["EventBridge","イベントや時刻をきっかけに処理を起動","「毎日決まった時刻に」"]],[],"監視・運用のサービス"],
+  ["trap",["EC2 の **メモリ使用率は標準のメトリクスにない**。CloudWatch エージェントでカスタムメトリクスとして送る","CloudTrail は API の記録。ネットワークの通信の記録は VPC フローログ","Config は「今どう設定されているか」。脅威の検出は GuardDuty"]],
+  ["plus",[["CloudWatch Synthetics","Web サイトを外から定期的に確かめる合成監視"],["AWS X-Ray","分散したアプリのリクエストを追ってボトルネックを探す"],["AWS Health Dashboard","AWS 側の障害やメンテナンスのお知らせ"]]]
+ ],
+ "kw":["CloudWatch","CloudTrail","AWS Config","Systems Manager","EventBridge","カスタムメトリクス"]},
+
+{"id":"shared","g":"セキュリティ・ID","d":"S","lv":1,"ch":2,"sec":"2-1","t":"責任共有モデル","en":"Shared responsibility model",
+ "lead":"AWS は**クラウドの**セキュリティ、利用者は**クラウドにおける**セキュリティに責任を持つ。マネージドなサービスほど利用者の範囲は狭くなる。",
+ "b":[
+  ["key","物理的な設備・ハードウェア・仮想化の基盤は AWS。**データ・権限・ネットワークの設定・（EC2 なら）OS のパッチ** は利用者。データを暗号化するかどうかも利用者が決める"],
+  ["eg","賃貸マンションでたとえると、建物と共用部の管理は大家（AWS）、部屋の鍵の管理と中の荷物は住人（利用者）。"],
+  ["table",["項目","EC2","RDS","Lambda・S3"],[["物理的な設備・ハードウェア","AWS","AWS","AWS"],["OS のパッチ","**利用者**","AWS","AWS"],["データベースエンジンのパッチ","利用者（自分で入れた場合）","AWS（適用する時間帯は利用者が決める）","—"],["ネットワーク・アクセスの設定（SG、ポリシー）","利用者","利用者","利用者"],["データと暗号化の設定","利用者","利用者","利用者"]],1,"誰の責任か"],
+  ["trap",["RDS でも **DB のユーザー・権限・暗号化の有効化** は利用者の責任","記憶媒体の廃棄やデータセンターの入館管理は AWS の責任"]]
+ ],
+ "kw":["責任共有","ゲスト OS","パッチ","物理"]},
+
+{"id":"idfed","g":"セキュリティ・ID","d":"S","lv":2,"ch":2,"sec":"2-2","t":"社員と利用者の認証：Identity Center・Cognito・Directory Service","en":"IAM Identity Center / Amazon Cognito / AWS Directory Service",
+ "lead":"**AWS アカウントに入る社員は Identity Center、自社アプリの利用者は Cognito、Active Directory が必要なら Directory Service**。",
+ "b":[
+  ["key","Cognito の **ユーザープール＝ログイン（会員管理・トークンの発行）**、**ID プール＝AWS の一時的な認証情報を渡す**。社員が複数のアカウントにシングルサインオン＝**IAM Identity Center**"],
+  ["table",["要件","選ぶもの"],[["社員が社内の ID で複数の AWS アカウントにログイン","IAM Identity Center（許可セット）"],["アプリの会員登録・ログイン、SNS アカウントでのログイン","Cognito ユーザープール"],["ログインした利用者（ゲストも可）に S3 などへの一時的なアクセスを許可","Cognito ID プール"],["AWS 上で本物の Microsoft AD が必要（オンプレミスとの信頼関係も可）","AWS Managed Microsoft AD"],["オンプレミスの AD で認証し、AWS 側にディレクトリを持たない","AD Connector"],["小規模でシンプルなディレクトリ","Simple AD"]],[],"要件と選ぶもの"],
+  ["trap",["アプリの利用者ごとに IAM ユーザーを作る選択肢は誤り（Cognito を使う）","AD Connector はディレクトリを **複製しない** 中継役。オンプレミスとのネットワーク接続が必要"]],
+  ["plus",[["SAML 2.0／OIDC","外部の ID プロバイダーと連携する標準の方式"],["AssumeRoleWithWebIdentity","Web ID のトークンと引き換えに一時的な認証情報を得る STS の API"]]]
+ ],
+ "kw":["IAM Identity Center","Cognito","Directory Service","AD Connector","Active Directory","シングルサインオン"]},
+
+{"id":"orgs","g":"管理・ガバナンス","d":"S","lv":2,"ch":2,"sec":"2-2","t":"複数アカウントの統制","en":"AWS Organizations / Control Tower / Firewall Manager / RAM",
+ "lead":"アカウントは**セキュリティと請求の境界**。用途ごとに分けて、Organizations でまとめて統制する。",
+ "b":[
+  ["key","OU ごとに **SCP** で禁止事項（上限）を決める。新しいアカウントにガードレールとログの集約を自動で整える＝**Control Tower**。リソースを他のアカウントと共有＝**RAM**"],
+  ["table",["サービス","役割"],[["AWS Organizations","アカウントを OU で階層化、SCP、一括請求"],["AWS Control Tower","推奨の構成に沿ったマルチアカウント環境（ランディングゾーン）を自動で作り、ガードレールを適用"],["AWS Firewall Manager","WAF・Shield・セキュリティグループ・Network Firewall のポリシーを全アカウントに一括適用"],["AWS RAM","サブネットや Transit Gateway などを他のアカウントと共有"],["委任管理者","GuardDuty や Security Hub の管理を、管理アカウント以外に任せる"]],[],"統制のサービス"],
+  ["trap",["SCP は **管理アカウントには効かない**。管理アカウントではワークロードを動かさない","SCP は権限を与えない。実際に使うには IAM ポリシーでの許可も必要","組織全体の操作記録は **組織の証跡（CloudTrail）** で 1 か所にまとめる"]]
+ ],
+ "kw":["Organizations","Control Tower","Firewall Manager","OU","Resource Access Manager","全アカウント"]},
+
+{"id":"edgesec","g":"セキュリティ・ID","d":"S","lv":2,"ch":2,"sec":"2-3","t":"Web アプリを外部の攻撃から守る","en":"AWS WAF / Shield / Network Firewall / CloudFront OAC",
+ "lead":"**アプリ層の攻撃は WAF、DDoS は Shield、VPC の出入りの検査は Network Firewall**。守る対象の手前に置く。",
+ "b":[
+  ["key","WAF は **CloudFront・ALB・API Gateway・AppSync・Cognito など** に付ける（EC2 や S3 に直接は付けない）。Shield Standard は全員に自動・無料、Shield Advanced は有料で DDoS 対応チームの支援と費用の保護"],
+  ["table",["サービス","守るもの","主な機能"],[["AWS WAF","HTTP(S) のアプリケーション","SQL インジェクション・XSS 対策、IP やリクエスト数の制限、マネージドルール"],["Shield Standard","一般的なネットワーク層の DDoS","自動・無料"],["Shield Advanced","大規模な DDoS","24 時間の対応チーム（ビジネス以上のサポートが必要）、攻撃で増えた費用の補償"],["Network Firewall","VPC の出入りの通信","ステートフルな検査、ドメインでの許可・拒否、侵入防止"],["CloudFront ＋ OAC","S3 のオリジン","CloudFront 経由でしかオリジンを読めなくする"]],[],"守るためのサービス"],
+  ["trap",["セキュリティグループでは特定の IP を **拒否できない**。WAF の IP セットかネットワーク ACL を使う","「1 つの IP からの大量のリクエストを止める」→ WAF の **レートベースのルール**"]],
+  ["plus",[["Firewall Manager","組織全体に WAF のルールを配る"],["Route 53 Resolver DNS Firewall","VPC からの DNS の問い合わせで不正なドメインを遮断する"]]]
+ ],
+ "kw":["AWS WAF","Shield","Network Firewall","DDoS","SQL インジェクション","レートベース"]},
+
+{"id":"s3sec","g":"ストレージ","d":"S","lv":2,"ch":2,"sec":"2-4","t":"S3 のアクセス制御とデータの保護","en":"Bucket policy, Block Public Access, presigned URL, versioning, Object Lock",
+ "lead":"公開事故を防ぐ **ブロックパブリックアクセス**、期限付きで渡す **署名付き URL**、消えても戻せる **バージョニング** が軸。",
+ "b":[
+  ["key","アクセスの制御はバケットポリシーと IAM ポリシーが基本（ACL は無効にするのが推奨）。誤削除の対策は **バージョニング（＋MFA Delete）**、削除そのものを禁止するなら **オブジェクトロック**"],
+  ["table",["要件","使う機能"],[["アカウントのどのバケットも公開させない","ブロックパブリックアクセス（アカウント単位）"],["HTTPS 以外のアクセスを拒否","バケットポリシーで `aws:SecureTransport` が false なら Deny"],["特定の VPC エンドポイント経由だけを許可","バケットポリシーの `aws:SourceVpce` 条件"],["非公開のファイルを一時的に渡す","署名付き URL"],["誤って消したり上書きしたりしても戻す","バージョニング"],["一定期間は誰にも消させない（WORM）","オブジェクトロック（コンプライアンスモード）"],["別リージョンにも自動で複製","レプリケーション（両方のバケットでバージョニングが必要）"]],[],"要件と機能"],
+  ["trap",["オブジェクトロックの **ガバナンスモード** は特別な権限があれば解除できる。**コンプライアンスモード** はルートユーザーでも期間中は消せない","デフォルト暗号化の設定を変えても、既にあるオブジェクトは再暗号化されない"]],
+  ["plus",[["S3 アクセスポイント","用途ごとに入口とポリシーを分け、巨大なバケットポリシーを避ける"],["オブジェクト所有者の設定","「バケット所有者の強制」で ACL を無効にし、所有者を揃える"]]]
+ ],
+ "kw":["ブロックパブリックアクセス","署名付き URL","バケットポリシー","バージョニング","Object Lock","MFA Delete"]},
+
+{"id":"secrets","g":"セキュリティ・ID","d":"S","lv":1,"ch":2,"sec":"2-4","t":"シークレットと証明書の管理","en":"Secrets Manager / Parameter Store / ACM",
+ "lead":"**自動ローテーションが要るなら Secrets Manager、設定値を安く置くなら Parameter Store、TLS の証明書は ACM**。",
+ "b":[
+  ["key","DB のパスワードの自動ローテーション＝**Secrets Manager**。ローテーション不要の設定値や秘密の値＝**Parameter Store（SecureString）**。ALB や CloudFront の HTTPS 証明書＝**ACM**（更新も自動）"],
+  ["table",["サービス","得意なこと","費用"],[["Secrets Manager","自動ローテーション（RDS などと連携）、別リージョンへの複製","シークレットごとの月額＋API の呼び出し"],["Parameter Store","設定値を階層で管理、SecureString は KMS で暗号化","標準パラメータは追加料金なし"],["ACM","パブリック証明書の発行と自動更新。ELB・CloudFront・API Gateway に組み込む","組み込みで使うエクスポートしない証明書は無料"]],[],"比較"],
+  ["trap",["CloudFront で使う ACM の証明書は **バージニア北部（us-east-1）** で作る","ACM の証明書を EC2 に直接入れるには、有料のエクスポート可能な証明書が必要","パスワードをコードや AMI、ユーザーデータに書く選択肢は誤り"]]
+ ],
+ "kw":["Secrets Manager","Parameter Store","ACM","Certificate Manager","ローテーション","SecureString"]},
+
+{"id":"asg","g":"コンピューティング","d":"R","lv":2,"ch":3,"sec":"3-3","t":"Auto Scaling と複数 AZ で止まらない Web 層を作る","en":"EC2 Auto Scaling, health checks, scaling policies",
+ "lead":"**複数の AZ に分散し、壊れたら自動で入れ替え、負荷に合わせて台数を変える**。",
+ "b":[
+  ["key","ALB は **2 つ以上の AZ**、Auto Scaling グループも複数 AZ のサブネットに置く。ヘルスチェックの種類に **ELB** を加えると、アプリケーションの異常でもインスタンスが入れ替わる"],
+  ["svg",560,130,[["box",10,20,170,90,"","a d n"],["text",95,36,"AZ-a","s a"],["box",30,56,60,36,"EC2","a f"],["box",100,56,60,36,"EC2","a f"],["box",195,20,170,90,"","a d n"],["text",280,36,"AZ-b","s a"],["box",215,56,60,36,"EC2","a f"],["box",285,56,60,36,"EC2","a f"],["box",380,20,170,90,"","ng d n"],["text",465,36,"AZ-c（停止）","s ng"],["box",400,56,60,36,"EC2","ng d"],["box",470,56,60,36,"EC2","ng d"]],"常に 4 台が必要なら、3 つの AZ に 2 台ずつ（計 6 台）。1 つの AZ が止まっても 4 台残る"],
+  ["table",["スケーリングの方法","動き","向いている場面"],[["ターゲット追跡","目標値（例：CPU 50%）を保つよう自動で増減","まず選ぶ基本"],["ステップ／シンプル","アラームのしきい値ごとに増減の量を決める","細かく制御したい"],["スケジュール","決めた時刻に台数を変える","毎朝 9 時など時刻が決まった負荷"],["予測","過去の傾向から先回りして増やす","日ごとに繰り返す負荷"]],0,"スケーリングの方法"],
+  ["trap",["AZ が止まっても必要な台数を保つには、**残りの AZ だけで必要な台数になる** ように置く（3 AZ で 4 台必要なら 6 台）","セッションをインスタンスのメモリに持つと、入れ替わりでログアウトされる。ElastiCache や DynamoDB に出す","起動に時間がかかるなら、ウォームプールや必要なソフトを入れ済みの AMI で短くする"]],
+  ["plus",[["起動テンプレート","AMI やインスタンスタイプなどの起動の設定。バージョンを持てる"],["ライフサイクルフック","起動や終了の途中で処理（ログの退避など）を差し込む"],["混合インスタンスポリシー","オンデマンドとスポット、複数のインスタンスタイプを組み合わせる"]]]
+ ],
+ "kw":["Auto Scaling","ヘルスチェック","ターゲット追跡","スケジュール","スケーリング","4 台"]},
+
+{"id":"backup","g":"ストレージ","d":"R","lv":2,"ch":3,"sec":"3-4","t":"バックアップと復元","en":"AWS Backup, snapshots, point-in-time recovery",
+ "lead":"**どの時点に戻せるか（RPO）** と **どこに置くか（別リージョン・別アカウント）** を決めて自動化する。",
+ "b":[
+  ["key","複数のサービスのバックアップをまとめて自動化＝**AWS Backup**（別リージョン・別アカウントへのコピー、Vault Lock で削除を防ぐ）。RDS と DynamoDB は **ポイントインタイムリカバリ** で秒〜分の単位で戻せる"],
+  ["table",["対象","バックアップの方法","戻し方"],[["EBS","スナップショット（増分）","新しいボリュームを作って戻す。別リージョンへコピーできる"],["RDS／Aurora","自動バックアップ（保持は最大 35 日）、手動スナップショット","**新しい DB** として復元し、接続先を切り替える"],["DynamoDB","PITR（最大 35 日）、オンデマンドバックアップ","新しいテーブルとして復元"],["EFS／FSx","AWS Backup","ファイル単位の復元もできる"],["S3","バージョニング、レプリケーション、AWS Backup","以前のバージョンに戻す"]],[],"サービスごとの方法"],
+  ["trap",["RDS の復元は **既存の DB を上書きしない**。新しいエンドポイントに切り替える","マルチ AZ やレプリカは誤操作も複製する。誤削除から戻すにはバックアップが必要","同じアカウントにだけバックアップを置くと、アカウントを乗っ取られたときに一緒に消されうる。別アカウントへのコピーや Vault Lock を使う"]]
+ ],
+ "kw":["AWS Backup","スナップショット","ポイントインタイム","PITR","バックアップ","復元"]},
+
+{"id":"global","g":"データベース","d":"R","lv":3,"ch":3,"sec":"3-5","t":"リージョンをまたぐデータベース","en":"Aurora Global Database / DynamoDB global tables / cross-Region read replicas",
+ "lead":"**リージョン障害への備え** と **世界中の利用者への速い読み取り** のために、データを別のリージョンへ複製する。",
+ "b":[
+  ["key","MySQL・PostgreSQL で RPO を秒単位に＝**Aurora Global Database**（書き込むのは 1 つのリージョン）。複数のリージョンで**書き込みも**したい＝**DynamoDB グローバルテーブル**"],
+  ["table",["しくみ","書き込めるリージョン","特徴"],[["Aurora Global Database","1 つ（書き込み転送で他のリージョンから送ることは可）","複製の遅れは通常 1 秒未満。障害時はセカンダリを昇格（数分程度）"],["DynamoDB グローバルテーブル","すべて","マルチアクティブ。既定では最後の書き込みが勝つ"],["RDS のクロスリージョンリードレプリカ","1 つ","読み取りの分散と DR。昇格すると独立した DB になる"],["ElastiCache Global Datastore","1 つ","キャッシュを別リージョンへ複製"]],1,"比較"],
+  ["trap",["マルチ AZ はリージョンの中の対策。リージョン障害には効かない","「利用者に近い複数のリージョンで書き込みたい」→ DynamoDB グローバルテーブル"]]
+ ],
+ "kw":["Global Database","グローバルテーブル","クロスリージョン","リージョン障害","Global Datastore"]},
+
+{"id":"lambda","g":"コンピューティング","d":"P","lv":2,"ch":4,"sec":"4-3","t":"Lambda の性能と制限","en":"AWS Lambda memory, concurrency, cold starts, RDS Proxy",
+ "lead":"Lambda の調整のつまみは**メモリと同時実行数**の 2 つ。CPU はメモリに比例して増える。",
+ "b":[
+  ["key","メモリは最大 10,240 MB で **CPU も比例して増える**。コールドスタート対策＝**プロビジョンド同時実行**（Java・Python・.NET なら SnapStart も）。多数の同時実行から RDS につなぐ＝**RDS Proxy**"],
+  ["table",["設定・機能","効果"],[["メモリ","CPU とネットワークの性能も比例して上がる"],["タイムアウト","1 回の実行の上限（最大 30 分）"],["予約同時実行","その関数の同時実行数を確保する。上限にもなる"],["プロビジョンド同時実行","初期化済みの実行環境を待機させ、コールドスタートをなくす"],["SnapStart","初期化後のスナップショットから起動して速くする"],["エフェメラルストレージ（/tmp）","512 MB〜10,240 MB の一時領域"]],[],"性能に関わる設定"],
+  ["trap",["同時実行数にはリージョンごとのアカウントの上限がある（既定は 1,000）。1 つの関数が使い切らないよう予約同時実行で分ける","VPC につないでも性能は上がらない（プライベートな RDS などにつなぐために使う）"]],
+  ["plus",[["Lambda レイヤー","共通のライブラリを複数の関数で使う"],["Lambda@Edge／CloudFront Functions","CloudFront のエッジで動く関数"]]]
+ ],
+ "kw":["コールドスタート","同時実行","RDS Proxy","SnapStart","メモリ設定"]},
+
+{"id":"cache","g":"データベース","d":"P","lv":2,"ch":4,"sec":"4-5","t":"キャッシュで速く・安くする","en":"CloudFront / ElastiCache / DAX / API Gateway cache",
+ "lead":"**利用者に近いところほど効果が大きい**。どこに・何を・どのくらいの期間キャッシュするかを決める。",
+ "b":[
+  ["key","静的コンテンツや API の応答＝**CloudFront**、DB の読み取り結果やセッション＝**ElastiCache**、DynamoDB 専用＝**DAX**、REST API の応答＝**API Gateway のキャッシュ**"],
+  ["table",["方式","しくみ","弱点"],[["遅延読み込み（キャッシュアサイド）","キャッシュになければ DB から読んで入れる","初回は遅い。データが古くなりうる"],["書き込みスルー","DB に書くときにキャッシュも更新する","読まれないデータもキャッシュされる"],["TTL","一定時間で期限切れにする","短すぎるとヒット率が下がる"]],[],"キャッシュの更新方式"],
+  ["table",["サービス","置く場所","問題文のキーワード"],[["CloudFront","エッジロケーション","「世界中の利用者」「静的コンテンツ」"],["ElastiCache（Redis OSS／Valkey）","VPC の中","「レプリカ」「ランキング」「セッション」"],["ElastiCache（Memcached）","VPC の中","「シンプル」「マルチスレッド」"],["DAX","VPC の中（DynamoDB の手前）","「マイクロ秒」「コードの変更が少ない」"],["API Gateway のキャッシュ","API Gateway","「同じ問い合わせが多い」"]],[],"キャッシュのサービス"],
+  ["trap",["DAX は DynamoDB 専用。RDS の読み取りを速くするなら ElastiCache かリードレプリカ","CloudFront のヒット率が低いときは **キャッシュキー** に不要なヘッダーや Cookie が入っていないか確かめる"]]
+ ],
+ "kw":["ElastiCache","DAX","キャッシュ","Memcached","書き込みスルー","TTL"]},
+
+{"id":"ddb","g":"データベース","d":"P","lv":3,"ch":4,"sec":"4-5","t":"DynamoDB の設計とキャパシティ","en":"Partition keys, GSI / LSI, capacity modes, TTL, Streams",
+ "lead":"DynamoDB は**データの読み方（アクセスパターン）から逆算してキーを決める**。SQL のような結合はできない。",
+ "b":[
+  ["key","パーティションキーは **値の種類が多く、均等にアクセスされる** ものを選ぶ。別の条件で検索するなら **GSI**（あとから追加できる）。予測できない負荷は **オンデマンド**、安定していれば **プロビジョンド＋Auto Scaling**"],
+  ["table",["機能","内容"],[["GSI（グローバルセカンダリインデックス）","別のパーティションキー・ソートキーで検索。あとから追加できる。読み取りは結果整合性"],["LSI（ローカルセカンダリインデックス）","同じパーティションキーで別のソートキー。**テーブルを作るときにしか作れない**"],["オンデマンド","リクエストの数に応じて課金。急な負荷に強い"],["プロビジョンド","読み書きの容量を指定。Auto Scaling やリザーブドキャパシティで安くなる"],["TTL","期限切れの項目を追加料金なしで自動削除"],["DynamoDB Streams","変更を 24 時間保持し、Lambda などで処理"]],[],"主な機能"],
+  ["trap",["特定のキーにアクセスが集中すると、テーブル全体に余裕があってもスロットリングされる（ホットパーティション）","Scan は全件を読むので遅くて高い。Query で済むようにキーやインデックスを設計する","1 項目の最大サイズは 400 KB。大きなデータは S3 に置いてキーだけ持つ"]]
+ ],
+ "kw":["パーティションキー","グローバルセカンダリインデックス","GSI","オンデマンドモード","スロットリング","プロビジョンド"]},
+
+{"id":"costprin","g":"コスト最適化","d":"C","lv":1,"ch":5,"sec":"5-1","t":"コスト最適化の考え方","en":"Cost optimization design principles",
+ "lead":"**使った分だけ払う**というクラウドの特性を活かし、使わないときは止め、需要に合わせて増減させる。",
+ "b":[
+  ["key","設計原則：**クラウド財務管理を実践する・消費モデルを取り入れる・全体の効率を測る・差別化につながらない作業にお金をかけない・費用を分析して配分する**"],
+  ["table",["手段","例"],[["適切なサイズにする（ライトサイジング）","Compute Optimizer で大きすぎるインスタンスを小さくする"],["需要に合わせる","Auto Scaling、サーバーレス、SQS でためて処理を平らにする"],["使わない時間は止める","開発環境を夜間と週末に停止"],["購入方法を選ぶ","Savings Plans・リザーブドインスタンス・スポット"],["ストレージを階層化する","S3 のライフサイクル、gp3、古いスナップショットの削除"],["マネージドサービスを使う","運用の人件費も含めて減らす"]],[],"コストを下げる手段"],
+  ["trap",["「最も安い」と「最も運用の負荷が低い」は別の要件。両方を問われたら、マネージドで従量課金のサービスを選ぶ","常に一定の負荷は Auto Scaling だけでは安くなりにくい。Savings Plans などの購入方法と組み合わせる"]]
+ ],
+ "kw":["コスト最適化","ライトサイジング","消費モデル","停止"]},
+
+{"id":"transfer","g":"コスト最適化","d":"C","lv":2,"ch":5,"sec":"5-2","t":"データ転送の料金","en":"Data transfer costs, NAT gateway, VPC endpoints, CloudFront",
+ "lead":"**AWS に入る通信は無料、出る通信と AZ・リージョンをまたぐ通信は有料** が基本。",
+ "b":[
+  ["key","インターネットへの送信は有料。**AWS のオリジンから CloudFront への転送は無料**。プライベートサブネットから S3・DynamoDB への通信は **ゲートウェイエンドポイント**（無料）で NAT の料金を避ける"],
+  ["table",["通信","料金"],[["インターネットから AWS へ（受信）","無料"],["AWS からインターネットへ（送信）","有料（量が多いほど単価は下がる）"],["同じ AZ の中（プライベート IP）","無料"],["AZ の間","有料（両方向）"],["リージョンの間","有料"],["S3・EC2・ELB などのオリジンから CloudFront へ","無料"],["NAT ゲートウェイを通る通信","時間あたりの料金＋処理したデータ量の料金"]],[],"データ転送の料金の基本"],
+  ["trap",["NAT ゲートウェイ経由で大量に S3 と通信すると、データ処理の料金がかさむ。**ゲートウェイエンドポイント** に切り替える","マルチ AZ の構成は AZ 間の転送料金も増える。可用性とのバランスで決める"]]
+ ],
+ "kw":["データ転送","転送料金","ゲートウェイエンドポイント","NAT ゲートウェイの料金"]},
+
+{"id":"costmgmt","g":"コスト最適化","d":"C","lv":1,"ch":5,"sec":"5-4","t":"費用の見える化と管理","en":"Cost Explorer / Budgets / Cost Anomaly Detection / tags / Compute Optimizer / Trusted Advisor",
+ "lead":"**分ける（タグ・アカウント）→ 見る（Cost Explorer）→ 気づく（Budgets・異常検出）→ 直す（推奨事項）** の流れで管理する。",
+ "b":[
+  ["key","過去と予測の分析＝**Cost Explorer**、予算超過の通知＝**Budgets**、いつもと違う増加の検出＝**Cost Anomaly Detection**、部門別に分ける＝**コスト配分タグ**、サイズの推奨＝**Compute Optimizer**"],
+  ["table",["サービス","用途"],[["Cost Explorer","サービス・アカウント・タグ別の費用の推移と予測。Savings Plans や RI の購入の推奨"],["AWS Budgets","費用・使用量・RI の利用率などの予算。実績か予測が超えそうなら通知し、アクションも実行できる"],["Cost Anomaly Detection","機械学習で費用の異常を検出して通知"],["コスト配分タグ","有効にしたタグごとに費用を集計"],["Cost and Usage Report（データエクスポート）","最も詳しい明細を S3 へ出力し、Athena などで分析"],["Compute Optimizer","EC2・EBS・Lambda などの適切なサイズを推奨"],["Trusted Advisor","使われていないリソースなどをチェック（全項目はビジネス以上のサポート）"]],[],"費用管理のサービス"],
+  ["trap",["コスト配分タグは **有効にした後** の費用から集計される","Budgets は通知だけでなく、超えたときに IAM ポリシーの適用やインスタンスの停止などのアクションも設定できる"]]
+ ],
+ "kw":["Cost Explorer","Budgets","Cost Anomaly Detection","コスト配分タグ","Compute Optimizer","Trusted Advisor"]}
 ]

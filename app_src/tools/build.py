@@ -81,20 +81,59 @@ def main():
     for t in guide:
         if t["d"] not in DOMS:
             raise ValueError(f"guide.json の {t['id']}: 分野 d は S/R/P/C のどれか")
+        if t.get("ch") not in range(1, 6) or not str(t.get("sec", "")).startswith(f"{t.get('ch')}-"):
+            raise ValueError(f"guide.json の {t['id']}: 章 ch（1〜5）と節 sec（例 \"2-3\"）が必要")
+    if dup := [k for k, v in Counter(t["id"] for t in guide).items() if v > 1]:
+        raise ValueError(f"guide.json の id が重複しています: {dup}")
 
     groups = [g for g, _ in Counter(q["g"] for q in qs).most_common()]
     data = {"questions": qs, "cards": fc, "guide": guide, "groups": groups}
-    js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     tpl = (SRC / "template.html").read_text(encoding="utf-8")
     if "/*__DATA__*/null" not in tpl:
         raise ValueError("template.html にデータの差し込み位置 /*__DATA__*/null がありません")
-    out = ROOT / "index.html"
-    out.write_text(tpl.replace("/*__DATA__*/null", js), encoding="utf-8")
+    embed = lambda d: tpl.replace("/*__DATA__*/null",
+                                  json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
 
+    out = ROOT / "index.html"
+    out.write_text(embed(data), encoding="utf-8")
     print("問題数:", len(qs), "分野:", dict(Counter(q["d"] for q in qs)),
           "複数選択:", sum(len(q["a"]) > 1 for q in qs))
     print("正解の位置:", dict(sorted(Counter(v for q in qs for v in q["a"]).items())))
     print("カード:", len(fc), " 要点解説:", len(guide), " 出力:", out, f"({out.stat().st_size // 1024} KB)")
+
+    # 参考書の演習問題（data/book/、Git に入れない）があれば、それを入れたローカル版も作る
+    book = load_book()
+    if book:
+        public = out.read_text(encoding="utf-8")
+        if leaked := [b["id"] for b in book if b["q"][:40] in public or any(e[:40] in public for e in b["e"])]:
+            raise ValueError(f"公開版 index.html に参考書の文章が入っています: {leaked}")
+        local = ROOT / "index.local.html"
+        local.write_text(embed({**data, "book": book}), encoding="utf-8")
+        print("参考書の演習問題:", len(book), "問（章ごと:", dict(sorted(Counter(b["ch"] for b in book).items())),
+              "） ローカル版:", local)
+
+
+def load_book():
+    """参考書の演習問題を、テンプレートで出題できる形に整える。選択肢は解説が記号で
+    参照しているので並べ替えない。notes.json（独自の補足）があれば解説の最後に足す。"""
+    path = SRC / "data" / "book" / "book.json"
+    if not path.exists():
+        return []
+    notes_path = SRC / "data" / "book" / "notes.json"
+    notes = json.loads(notes_path.read_text(encoding="utf-8")) if notes_path.exists() else {}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if unknown := set(notes) - {b["id"] for b in raw}:
+        raise ValueError(f"notes.json に存在しない問題の id があります: {sorted(unknown)}")
+    out = []
+    for i, b in enumerate(raw):
+        if b["d"] not in DOMS or not all(0 <= v < len(b["c"]) for v in b["a"]):
+            raise ValueError(f"book.json の {b['id']}: 分野か正解の番号がおかしい")
+        note = [f"📝 補足（現在の仕様）：{notes[b['id']]}"] if b["id"] in notes else []
+        out.append({"id": b["id"], "no": b["id"][1:].replace("_", "-"), "d": b["d"], "ch": b["ch"],
+                    "g": f"参考書 第{b['ch']}章", "svc": f"{b['sec']} {b['st']}",
+                    "title": b["q"][:36] + ("…" if len(b["q"]) > 36 else ""),
+                    "q": b["q"], "c": b["c"], "a": b["a"], "e": b["e"] + note, "bk": 1})
+    return out
 
 
 if __name__ == "__main__":

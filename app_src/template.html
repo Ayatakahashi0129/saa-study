@@ -255,6 +255,18 @@ const DOM = {S:"セキュア", R:"レジリエント", P:"高パフォーマン�
 const DOMF = {S:"セキュアなアーキテクチャの設計", R:"弾力性に優れたアーキテクチャの設計", P:"高パフォーマンスなアーキテクチャの設計", C:"コストを最適化したアーキテクチャの設計"};
 const WEIGHT = {S:30, R:26, P:24, C:20};
 const Q = DATA.questions, QBY = Object.fromEntries(Q.map(q=>[q.id,q]));
+/* 参考書の演習問題（書籍の文章なので公開版には入れない）。
+   ローカル版（index.local.html）は DATA.book に持ち、記録画面から Firestore の book/ch{章} に保存する。
+   公開版はログインした本人だけが book/ を読める（firestore.rules）。読めたら BQ に入れて出題する */
+const BOOK_LOCAL = Array.isArray(DATA.book);
+let BQ = [];
+const BOOK = { msg:"" };
+function setBook(list){
+  for (const q of BQ) delete QBY[q.id];
+  BQ = list; for (const q of BQ) QBY[q.id] = q;
+}
+if (BOOK_LOCAL) setBook(DATA.book);
+const BOOK_CH = {1:"AWSサービス全体の概要", 2:"セキュリティ設計", 3:"高可用アーキテクチャ", 4:"パフォーマンス", 5:"コスト最適化"};
 const CARDS = DATA.cards;
 const GROUPS = DATA.groups;   // サービス分類（出題数の多い順）
 const $ = (s,r=document)=>r.querySelector(s);
@@ -325,6 +337,7 @@ function renderHome(){
       <button class="btn big" data-q="cards"><b>暗記カードでサービスを覚える</b><span>「覚えた」を3回で習得扱い</span></button>
       <button class="btn big" data-q="setup"><b>条件を指定して出題</b><span>分野・サービス分類・問題数・モードを選択</span></button>
     </div>
+    ${bookHome()}
     <h2>分野別の正答率</h2>
     <div class="panel bars">${dom.map(x=>bar(DOMF[x.d], x.c, x.n, `var(--${x.d})`)).join("")}</div>
     <p class="note">SAA-C03 は65問（うち15問は採点されない調査用の問題）・130分で、スコア100〜1000点のうち720点以上で合格です。この画面の正答率は各問題の「最後に解いたときの正誤」で計算しています。</p>
@@ -338,7 +351,26 @@ function renderHome(){
     if(k==="cards") go("cards");
     if(k==="guide") go("guide");
     if(k==="setup") go("setup");
+    if(k==="login") go("record");
+    if(k.startsWith("bk")) startBook(k.slice(2));
   };
+}
+// 参考書の演習：章ごと・全問・苦手。書籍の順番どおり（番号順）に出す
+function bookHome(){
+  if (!BQ.length) return FB_CONFIG && /^https?:$/.test(location.protocol) && !BOOK.denied
+    ? `<h2>参考書の演習問題</h2><div class="panel row spread"><span class="small muted">🔒 手持ちの参考書の演習問題は、所有者がログインすると表示されます。${BOOK.msg?esc(BOOK.msg):""}</span>${SYNC.user?"":`<button class="btn sm" data-q="login">ログインする</button>`}</div>` : "";
+  const st = stats(BQ), weak = BQ.filter(q=>isWeak(q.id)).length;
+  const chs = [...new Set(BQ.map(q=>q.ch))].sort();
+  return `<h2>参考書の演習問題 <span class="small muted">（${BQ.length}問・解いた ${st.n}問・正答率 ${st.n?pct(st.c,st.n)+"%":"—"}）</span></h2>
+    <div class="grid g3">${chs.map(c=>{ const l=BQ.filter(q=>q.ch===c), s=stats(l);
+      return `<button class="btn big" data-q="bk${c}"><b>第${c}章 ${esc(BOOK_CH[c]||"")}</b><span>${l.length}問（解いた ${s.n}問）</span></button>`; }).join("")}
+      <button class="btn big" data-q="bkall"><b>参考書の全問題</b><span>${BQ.length}問を書籍の順に</span></button>
+      <button class="btn big" data-q="bkweak" ${weak?"":"disabled"}><b>参考書の苦手（${weak}問）</b><span>間違えた問題・正答率60%未満</span></button>
+    </div>`;
+}
+function startBook(k){
+  const list = k==="all" ? BQ : k==="weak" ? BQ.filter(q=>isWeak(q.id)) : BQ.filter(q=>String(q.ch)===k);
+  startQuiz(list, {mode:"study", title: k==="all" ? "参考書の全問題" : k==="weak" ? "参考書の苦手" : `参考書 第${k}章`});
 }
 function bar(label, c, n, color){
   return `<div class="barrow"><div>${esc(label)}</div><div class="track"><i style="width:${pct(c,n)}%;background:${color}"></i></div><div class="n">${n?pct(c,n)+"%":"—"}</div></div>`;
@@ -546,7 +578,9 @@ function expHTML(q, cls){
 }
 
 /* ---------- 要点解説 ---------- */
-const GUIDE = DATA.guide || [];
+// 要点解説は5つの章（サービス概要・セキュリティ・高可用・パフォーマンス・コスト）に分け、章→節の順に並べる
+const GCH = {1:"AWS サービス全体の概要", 2:"セキュリティ設計", 3:"高可用アーキテクチャ", 4:"パフォーマンス", 5:"コスト最適化"};
+const GUIDE = (DATA.guide || []).slice().sort((a,b)=>a.ch-b.ch || a.sec.localeCompare(b.sec, "ja", {numeric:true}));
 const qText = q => q.title + q.svc + q.q + q.c.join("");
 // 各テーマのキーワードを含む問題を「関連問題」とする
 const REL = Object.fromEntries(GUIDE.map(t=>[t.id, Q.filter(q=>t.kw.some(k=>qText(q).includes(k)))]));
@@ -666,11 +700,10 @@ function renderGuide(){
   const st = t => stats(REL[t.id]);
   if (GSET.sort==="weak") list = [...list].sort((a,b)=>{ const x=st(a), y=st(b); return (x.n?x.c/x.n:2)-(y.n?y.c/y.n:2) || y.n-x.n; });
   if (GSET.sort==="level") list = [...list].sort((a,b)=>b.lv-a.lv);
-  // 分類順：分類（g）が初めて出てきた順にまとめる（同じ分類の中はファイルの順）
-  if (GSET.sort==="default") { const gi = [...new Set(GUIDE.map(t=>t.g))]; list = [...list].sort((a,b)=>gi.indexOf(a.g)-gi.indexOf(b.g)); }
-  let html="", last="";
+  // 章順：GUIDE は章→節の順に並んでいるので、章が変わるところに見出しを入れる
+  let html="", last=0;
   for (const t of list) {
-    if (GSET.sort==="default" && t.g!==last) { html += `<div class="gsec">${esc(t.g)}</div>`; last=t.g; }
+    if (GSET.sort==="default" && t.ch!==last) { html += `<div class="gsec">第${t.ch}章　${esc(GCH[t.ch])}</div>`; last=t.ch; }
     const s = st(t), rel = REL[t.id].length;
     html += `<details class="topic" id="topic-${t.id}" ${GOPEN===t.id||k?"open":""}>
       <summary class="${t.d}"><span class="kick">SAA 要点解説 ${GNO[t.id]}｜${esc(DOM[t.d])}</span><span class="lv" title="難しさ">${"★".repeat(t.lv)}${"☆".repeat(3-t.lv)}</span><span class="tt">${esc(t.t)}</span>${t.en?`<span class="en">${esc(t.en)}</span>`:""}<span class="ld">${md(t.lead)}</span><span class="no" aria-hidden="true">${GNO[t.id]}</span></summary>
@@ -687,7 +720,7 @@ function renderGuide(){
       <div class="row spread" style="margin-top:10px">
         <div class="row">
           <select id="gsf">${[["all","全分野"], ...DOMS.map(d=>[d,DOMF[d]])].map(([v,l])=>`<option value="${v}" ${v===GSET.dom?"selected":""}>${l}</option>`).join("")}</select>
-          <select id="gss">${[["default","分類順"],["weak","正答率の低い順"],["level","難しい順"]].map(([v,l])=>`<option value="${v}" ${v===GSET.sort?"selected":""}>${l}</option>`).join("")}</select>
+          <select id="gss">${[["default","章の順"],["weak","正答率の低い順"],["level","難しい順"]].map(([v,l])=>`<option value="${v}" ${v===GSET.sort?"selected":""}>${l}</option>`).join("")}</select>
         </div>
         <div class="row"><label class="chip ${GSET.brief?"on":""}"><input type="checkbox" id="gbrief" ${GSET.brief?"checked":""}>要点と図だけ</label><button class="btn sm ghost" id="gopen">すべて開く</button><button class="btn sm ghost" id="gclose">すべて閉じる</button></div>
       </div>
@@ -788,7 +821,7 @@ function renderGloss(){
     const hit = CARDS.filter(c=>!k || (c.t+c.d+c.g).toLowerCase().includes(k));
     const hl = s=> k? esc(s).replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"), m=>`<mark>${m}</mark>`) : esc(s);
     $("#gn").textContent = `${hit.length}件`;
-    $("#gl").innerHTML = hit.slice(0,300).map(c=>`<div class="item"><div class="row spread"><b>${hl(c.t)}</b><span class="small muted">${esc(c.g)}　${(S.box[c.t]||0)>=3?"✔ 習得":""}</span></div><div class="small">${hl(c.d)}</div></div>`).join("") || `<div class="empty">見つかりませんでした</div>`;
+    $("#gl").innerHTML = hit.map(c=>`<div class="item"><div class="row spread"><b>${hl(c.t)}</b><span class="small muted">${esc(c.g)}　${(S.box[c.t]||0)>=3?"✔ 習得":""}</span></div><div class="small">${hl(c.d)}</div></div>`).join("") || `<div class="empty">見つかりませんでした</div>`;
   };
   draw();
   $("#gq").oninput = e=>{ GQ=e.target.value; draw(); };
@@ -815,6 +848,12 @@ function renderRecord(){
            <div class="row"><button class="btn sm primary" id="syncsave">Googleでログインして同期</button></div>
            ${SYNC.msg?`<p class="small muted">${esc(SYNC.msg)}</p>`:""}`}
     </div>
+    ${BOOK_LOCAL && FB_CONFIG && /^https?:$/.test(location.protocol) ? `<h2>参考書の演習問題（ローカル版だけの操作）</h2>
+    <div class="panel">
+      <p class="small" style="margin-top:0">このページには参考書の演習問題 ${BQ.length}問が入っています。Firebase に保存すると、公開版でも所有者がログインしたときだけ出題されます（他の人は読めません）。問題データを直したら、もう一度保存してください。</p>
+      <div class="row"><button class="btn sm primary" id="bookup" ${SYNC.user?"":"disabled"}>参考書の問題を Firebase に保存</button>${SYNC.user?"":`<span class="small muted">先に上でログインしてください</span>`}</div>
+      ${BOOK.msg?`<p class="small muted">${esc(BOOK.msg)}</p>`:""}
+    </div>` : ""}
     <h2>データ</h2>
     <div class="panel row">
       <button class="btn sm" id="exp">記録を書き出す（JSON）</button>
@@ -828,6 +867,7 @@ function renderRecord(){
   if ($("#syncsave")) $("#syncsave").onclick = fbLogin;
   if ($("#syncnow")) $("#syncnow").onclick = ()=>syncNow(true);
   if ($("#syncoff")) $("#syncoff").onclick = fbLogout;
+  if ($("#bookup")) $("#bookup").onclick = uploadBook;
   if (FB_CONFIG && !FB && !FBP && !SYNC.failed && /^https?:$/.test(location.protocol)) fb().catch(e=>{ SYNC.failed = true; SYNC.msg = "同期の準備ができませんでした："+fbErr(e); renderRecord(); });
 }
 
@@ -860,10 +900,41 @@ async function fbInit(){
       // 別の端末で書き込まれたら、すぐこの端末の記録にも取り込む
       SYNC.unsub = F.onSnapshot(userDoc(), snap=>{ if (!snap.metadata.hasPendingWrites) adoptRemote(snap.data()||{}); }, e=>{ SYNC.msg = "同期できませんでした："+fbErr(e); if (view==="record") renderRecord(); });
       syncNow(false);
-    }
+      if (!BOOK_LOCAL) loadBook();
+    } else if (!BOOK_LOCAL) { setBook([]); BOOK.denied = false; BOOK.msg = ""; if (view==="home") render(); }
     if (view==="record") renderRecord();
   });
   return FB;
+}
+// 公開版：ログインした人が所有者なら book/ を読める。所有者以外は permission-denied になるので案内を消す
+async function loadBook(){
+  const {F} = FB;
+  try {
+    const snap = await F.getDocs(F.collection(FB.db, "book"));
+    const list = snap.docs.flatMap(d=>JSON.parse(d.data().qs));
+    const order = q => q.id.slice(1).split("_").map(Number);
+    list.sort((a,b)=>{ const x=order(a), y=order(b); return x[0]-y[0] || x[1]-y[1] || x[2]-y[2]; });
+    setBook(list); BOOK.msg = list.length ? "" : "（Firebase にまだ参考書の問題が保存されていません）";
+  } catch(e) {
+    if (e.code==="permission-denied") { BOOK.denied = true; BOOK.msg = ""; }
+    else BOOK.msg = "参考書の問題を読み込めませんでした：" + fbErr(e);
+  }
+  if (view==="home") render();
+}
+// ローカル版：参考書の問題を章ごとの文書 book/ch{章} に保存する（1文書 1MiB 未満に収める）
+async function uploadBook(){
+  if (!SYNC.user) return;
+  const {F} = FB, chs = [...new Set(BQ.map(q=>q.ch))];
+  BOOK.msg = "保存しています…"; renderRecord();
+  try {
+    for (const c of chs) {
+      const qs = JSON.stringify(BQ.filter(q=>q.ch===c));
+      if (new Blob([qs]).size > 900_000) throw new Error(`第${c}章のデータが大きすぎます（Firestore の1文書は1MiBまで）`);
+      await F.setDoc(F.doc(FB.db, "book", "ch"+c), {qs, n:BQ.filter(q=>q.ch===c).length, updatedAt:F.serverTimestamp()});
+    }
+    BOOK.msg = `${chs.length}章・${BQ.length}問を保存しました（${new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})}）`;
+  } catch(e) { BOOK.msg = "保存できませんでした：" + (e.code ? fbErr(e) : e.message); }
+  renderRecord();
 }
 const userDoc = () => FB.F.doc(FB.db, "users", SYNC.user.uid);
 const fbErr = e => ({
