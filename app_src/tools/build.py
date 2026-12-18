@@ -2,7 +2,7 @@
 
 使い方: python app_src/tools/build.py
 """
-import json, random, sys
+import json, random, re, sys
 from collections import Counter
 from pathlib import Path
 
@@ -12,6 +12,9 @@ ROOT = SRC.parent
 DOMS = {"S", "R", "P", "C"}
 # クラウドプラクティショナー（CLF-C02）の4分野。入門の問題（data/clf.json）だけが使う
 CDOMS = {"C1", "C2", "C3", "C4"}
+# 図のアイコンの名前は template.html の DGI から読む（書き間違いをビルドで止めるため）
+ICONS = set(re.findall(r"^  (\w+):\s*`", (SRC / "template.html").read_text(encoding="utf-8").split("const DGI = {")[1].split("\n};")[0], re.M))
+assert len(ICONS) >= 30, f"template.html の DGI からアイコン名を読めません: {ICONS}"
 
 
 def load(name):
@@ -92,6 +95,9 @@ def main():
             raise ValueError(f"guide.json の {t['id']}: 分野 d は S/R/P/C（第0章は C1〜C4）のどれか")
         if t.get("ch") not in range(0, 6) or not str(t.get("sec", "")).startswith(f"{t.get('ch')}-"):
             raise ValueError(f"guide.json の {t['id']}: 章 ch（0〜5）と節 sec（例 \"2-3\"）が必要")
+        for blk in t["b"]:
+            if blk[0] == "svg" and (bad := [it[3] for it in blk[3] if it[0] == "icon" and it[3] not in ICONS]):
+                raise ValueError(f"guide.json の {t['id']}: 図のアイコンの名前が違います: {bad}（使える名前: {' '.join(sorted(ICONS))}）")
     if dup := [k for k, v in Counter(t["id"] for t in guide).items() if v > 1]:
         raise ValueError(f"guide.json の id が重複しています: {dup}")
 

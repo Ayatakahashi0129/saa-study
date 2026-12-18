@@ -5,3 +5,5 @@ __pycache__/
 # 参考書由来の文章を含むファイルは公開リポジトリに入れない
 app_src/data/book/
 index.local.html
+# 参考書の PDF（書籍そのもの）は公開リポジトリに入れない
+*.pdf
