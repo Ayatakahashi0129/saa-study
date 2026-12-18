@@ -211,6 +211,8 @@ main.gwide{max-width:1180px}
 .dg .dgtip{cursor:help;outline:none} .dg .dgtip:hover circle:last-child,.dg .dgtip:focus circle:last-child{r:6.5}
 .dg .dgtip:hover path,.dg .dgtip:focus path{opacity:.8}
 .dg figcaption{font-size:.85rem;color:var(--muted);margin-top:6px;text-align:center}
+.dg .dgn{display:none}
+@media (max-width:560px){ .dg.alt .dgw{display:none} .dg.alt .dgn{display:block;min-width:0} .dg.alt::after{content:none} }
 .rel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
 .gsec{margin:22px 0 8px;font-size:.95rem;color:var(--muted);display:flex;gap:8px;align-items:center}
 .glinks{margin-top:10px;font-size:.9rem}
@@ -698,8 +700,8 @@ function dgIcon(x, y, name, label, s){
   const n = label ? String(label).split("\n").length : 0;
   return g + (label ? dgText(x, y + 30 + (n-1)*12*0.6, label, {s:true, b:o.b}, true) : "");
 }
-function diagram(W, H, items, cap){
-  const out = items.map(it=>{
+function diagram(W, H, items, cap, narrow){   // narrow＝スマホ幅で代わりに出す [幅, 高さ, [部品...]]
+  const draw = list => list.map(it=>{
     const [k, ...a] = it;
     if (k==="icon") { const [x,y,name,label,st] = a; return dgIcon(x, y, name, label, st); }
     if (k==="box" || k==="circle") {
@@ -740,13 +742,14 @@ function diagram(W, H, items, cap){
     return "";
   }).join("");
   // 図1枚につき主張は1つ。説明文は図の中に書かず、キャプション（cap）に書く
-  return `<figure class="dg"><svg viewBox="0 0 ${W} ${H}" style="max-width:${Math.round(W*1.3)}px" role="img" aria-label="${esc(cap||"図")}">${out}</svg>${cap?`<figcaption>${esc(cap)}</figcaption>`:""}</figure>`;
+  const svg = (w, h, list, cls) => `<svg${cls?` class="${cls}"`:""} viewBox="0 0 ${w} ${h}" style="max-width:${Math.round(w*1.3)}px" role="img" aria-label="${esc(cap||"図")}">${draw(list)}</svg>`;
+  return `<figure class="dg${narrow?" alt":""}">${svg(W, H, items, narrow && "dgw")}${narrow ? svg(...narrow, "dgn") : ""}${cap?`<figcaption>${esc(cap)}</figcaption>`:""}</figure>`;
 }
 const md = x => esc(x).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
 const lis = a => `<ul>${a.map(x=>`<li>${md(x)}</li>`).join("")}</ul>`;
 function block(b){
   const [type, a, c] = b;
-  if (type==="svg") return `<div class="gh">しくみ図</div>` + diagram(b[1], b[2], b[3], b[4]);
+  if (type==="svg") return `<div class="gh">しくみ図</div>` + diagram(b[1], b[2], b[3], b[4], b[5]);
   if (type==="key") return `<div class="callout key"><b>これだけ覚える</b>${md(a)}</div>`;
   if (type==="eg") return `<div class="callout eg"><b>たとえると</b>${md(a)}</div>`;
   if (type==="p") return `<p>${md(a)}</p>`;

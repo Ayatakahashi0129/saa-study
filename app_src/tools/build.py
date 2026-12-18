@@ -96,7 +96,8 @@ def main():
         if t.get("ch") not in range(0, 6) or not str(t.get("sec", "")).startswith(f"{t.get('ch')}-"):
             raise ValueError(f"guide.json の {t['id']}: 章 ch（0〜5）と節 sec（例 \"2-3\"）が必要")
         for blk in t["b"]:
-            if blk[0] == "svg" and (bad := [it[3] for it in blk[3] if it[0] == "icon" and it[3] not in ICONS]):
+            # blk[5] はスマホ幅で代わりに出す図（あれば）
+            if blk[0] == "svg" and (bad := [it[3] for it in blk[3] + (blk[5][2] if len(blk) > 5 else []) if it[0] == "icon" and it[3] not in ICONS]):
                 raise ValueError(f"guide.json の {t['id']}: 図のアイコンの名前が違います: {bad}（使える名前: {' '.join(sorted(ICONS))}）")
     if dup := [k for k, v in Counter(t["id"] for t in guide).items() if v > 1]:
         raise ValueError(f"guide.json の id が重複しています: {dup}")
