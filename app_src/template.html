@@ -14,6 +14,7 @@
   --accent:#2f5bea; --accent-ink:#ffffff; --accent-soft:#e8eefe;
   --ok:#12805c; --ok-soft:#e3f5ec; --ng:#c4320a; --ng-soft:#fdece6; --warn:#b54708;
   --S:#2f5bea; --R:#7a3fd1; --P:#0e8a7d; --C:#a15c07; --warn-soft:#fdf1e3;
+  --C1:#2a78d6; --C2:#c4320a; --C3:#12805c; --C4:#8f5206; /* 入門（CLF）の4分野 */
   --bS:#2f5bea; --bR:#6b34c4; --bP:#0c7a6e; --bC:#8f5206; --hl:#fff6d6; --hl-line:#d9a400;
   --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --axis:#c3c2b7; /* chart series (dataviz reference palette, validated) */
   --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
@@ -25,6 +26,7 @@
     --accent:#6d8dff; --accent-ink:#0f1218; --accent-soft:#1f2a4a;
     --ok:#3ccf91; --ok-soft:#12302a; --ng:#ff7a59; --ng-soft:#3a1e17; --warn:#f6a54b;
     --S:#6d8dff; --R:#b38cff; --P:#3cc7b5; --C:#f0a54a; --warn-soft:#352614;
+    --C1:#5ea2f0; --C2:#ff7a59; --C3:#3ccf91; --C4:#f0a54a;
     --bS:#2a46b0; --bR:#5a2ea6; --bP:#0a6359; --bC:#7a4508; --hl:#332b10; --hl-line:#c79a1a;
     --s1:#3987e5; --s2:#d95926; --s3:#199e70; --axis:#383835;
     --shadow:none;
@@ -67,6 +69,7 @@ h2{font-size:1.05rem;margin:1.4em 0 .6em}
 .chip.on{border-color:var(--accent);background:var(--accent-soft)}
 .tag{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor}
 .tag.S{color:var(--S)} .tag.R{color:var(--R)} .tag.P{color:var(--P)} .tag.C{color:var(--C)}
+.tag.C1{color:var(--C1)} .tag.C2{color:var(--C2)} .tag.C3{color:var(--C3)} .tag.C4{color:var(--C4)}
 fieldset{border:0;padding:0;margin:0 0 16px}
 legend{font-weight:700;margin-bottom:8px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
@@ -251,10 +254,15 @@ const DATA = /*__DATA__*/null;
 const KEYS = ["A","B","C","D","E"];
 /* SAA-C03 の4分野と出題比率 */
 const DOMS = ["S","R","P","C"];
-const DOM = {S:"セキュア", R:"レジリエント", P:"高パフォーマンス", C:"コスト最適化"};
-const DOMF = {S:"セキュアなアーキテクチャの設計", R:"弾力性に優れたアーキテクチャの設計", P:"高パフォーマンスなアーキテクチャの設計", C:"コストを最適化したアーキテクチャの設計"};
+const DOM = {S:"セキュア", R:"レジリエント", P:"高パフォーマンス", C:"コスト最適化", C1:"入門：クラウドの概念", C2:"入門：セキュリティ", C3:"入門：サービス", C4:"入門：料金・サポート"};
+const DOMF = {S:"セキュアなアーキテクチャの設計", R:"弾力性に優れたアーキテクチャの設計", P:"高パフォーマンスなアーキテクチャの設計", C:"コストを最適化したアーキテクチャの設計",
+  C1:"クラウドのコンセプト", C2:"セキュリティとコンプライアンス", C3:"クラウドテクノロジーとサービス", C4:"請求、料金、サポート"};
 const WEIGHT = {S:30, R:26, P:24, C:20};
-const Q = DATA.questions, QBY = Object.fromEntries(Q.map(q=>[q.id,q]));
+/* 入門の問題（クラウドプラクティショナー CLF-C02 の範囲）。SAA の集計・模擬試験には混ぜない */
+const CDOMS = ["C1","C2","C3","C4"];
+const CWEIGHT = {C1:24, C2:30, C3:34, C4:12};
+const CQ = DATA.clf || [];
+const Q = DATA.questions, QBY = Object.fromEntries([...Q, ...CQ].map(q=>[q.id,q]));
 /* 参考書の演習問題（書籍の文章なので公開版には入れない）。
    ローカル版（index.local.html）は DATA.book に持ち、記録画面から Firestore の book/ch{章} に保存する。
    公開版はログインした本人だけが book/ を読める（firestore.rules）。読めたら BQ に入れて出題する */
@@ -327,7 +335,8 @@ function renderHome(){
       <div class="panel stat"><div class="v">${weak}</div><div class="k">苦手な問題</div></div>
       <div class="panel stat"><div class="v">${mem}<span class="small muted"> / ${CARDS.length}</span></div><div class="k">覚えたカード</div></div>
     </div>
-    <h2>すぐ始める</h2>
+    ${clfHome()}
+    <h2>すぐ始める（SAA）</h2>
     <div class="grid g2">
       <button class="btn big primary" data-q="mock"><b>本番形式の模擬試験</b><span style="color:inherit;opacity:.85">最大65問・130分。分野の比率は本試験と同じ（セキュア30%／レジリエント26%／高パフォーマンス24%／コスト20%）</span></button>
       <button class="btn big" data-q="rand20"><b>ランダム20問</b><span>1問ごとに正誤と解説を表示</span></button>
@@ -353,7 +362,35 @@ function renderHome(){
     if(k==="setup") go("setup");
     if(k==="login") go("record");
     if(k.startsWith("bk")) startBook(k.slice(2));
+    if(k.startsWith("c-")) startClf(k.slice(2));
   };
+}
+// 入門（CLF 範囲）：学習ルート、分野ごとの出題、CLF 形式の模擬試験、公式の無料教材へのリンク
+function clfHome(){
+  if (!CQ.length) return "";
+  const st = stats(CQ), weak = CQ.filter(q=>isWeak(q.id)).length, g0 = GUIDE.filter(t=>t.ch===0).length;
+  return `<h2>入門：AWS をはじめて学ぶ人へ <span class="small muted">（${CQ.length}問・解いた ${st.n}問・正答率 ${st.n?pct(st.c,st.n)+"%":"—"}）</span></h2>
+    <div class="panel small">おすすめの順番：<b>① 要点解説の第0章「入門」</b> → <b>② 入門の問題</b>（クラウドプラクティショナーの範囲）→ <b>③ 第1〜5章の要点解説と SAA の問題</b> → <b>④ 参考書の演習</b> → <b>⑤ SAA の模擬試験</b></div>
+    <div class="grid g3">
+      <button class="btn big" data-q="c-guide"><b>① 入門の要点解説</b><span>IT の基礎とクラウドの基本（${g0}トピック）</span></button>
+      <button class="btn big" data-q="c-rand"><b>② 入門の問題 20問</b><span>1問ごとに正誤と解説を表示</span></button>
+      <button class="btn big" data-q="c-mock"><b>CLF 形式の模擬試験</b><span>65問・90分。4分野の比率は本試験と同じ（24%／30%／34%／12%）</span></button>
+      ${CDOMS.map(d=>{ const l=CQ.filter(q=>q.d===d), s=stats(l);
+        return `<button class="btn big" data-q="c-${d}"><b>${esc(DOMF[d])}</b><span>${l.length}問（解いた ${s.n}問）</span></button>`; }).join("")}
+      <button class="btn big" data-q="c-weak" ${weak?"":"disabled"}><b>入門の苦手（${weak}問）</b><span>間違えた問題・正答率60%未満</span></button>
+    </div>
+    <p class="note">AWS の公式の無料教材：<a href="https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html" target="_blank" rel="noopener">試験ガイド（CLF-C02）</a>・<a href="https://skillbuilder.aws/" target="_blank" rel="noopener">AWS Skill Builder</a>（「AWS Cloud Practitioner Essentials」コースと公式練習問題）・<a href="https://aws.amazon.com/jp/certification/certified-cloud-practitioner/" target="_blank" rel="noopener">認定のページ</a>。入門の問題と解説は試験ガイドの範囲に沿って独自に作成したものです。</p>`;
+}
+function startClf(k){
+  if (k==="guide") { GSET.dom="all"; GSET.q=""; GSET.sort="default"; go("guide"); return; }
+  if (k==="mock") {
+    const want = {C1:16, C2:19, C3:22, C4:8};
+    const list = shuffle(CDOMS.flatMap(d=>shuffle(CQ.filter(q=>q.d===d)).slice(0, want[d])));
+    startQuiz(list, {mode:"exam", title:`CLF 形式の模擬試験（${list.length}問）`, limit:Math.round(90*60*list.length/65), pass:700});
+    return;
+  }
+  const list = k==="rand" ? shuffle(CQ).slice(0,20) : k==="weak" ? shuffle(CQ.filter(q=>isWeak(q.id))) : shuffle(CQ.filter(q=>q.d===k));
+  startQuiz(list, {mode:"study", title: k==="rand" ? "入門の問題 20問" : k==="weak" ? "入門の苦手" : `入門：${DOMF[k]}`});
 }
 // 参考書の演習：章ごと・全問・苦手。書籍の順番どおり（番号順）に出す
 function bookHome(){
@@ -435,7 +472,7 @@ function startMock(){
    session.pick[問題id] は選んだ選択肢の番号の配列。複数選択問題は、必要な数を選んでから「解答する」で確定する */
 function startQuiz(list, opt){
   if (!list.length) { alert("条件に合う問題がありません。"); return; }
-  session = { list:list.map(q=>q.id), i:0, pick:{}, tmp:[], mode:opt.mode, title:opt.title, limit:opt.limit||0, start:Date.now(), finished:false };
+  session = { list:list.map(q=>q.id), i:0, pick:{}, tmp:[], mode:opt.mode, title:opt.title, limit:opt.limit||0, pass:opt.pass||0, start:Date.now(), finished:false };
   go("quiz");
   if (session.limit) startTimer();
 }
@@ -539,16 +576,16 @@ document.addEventListener("keydown", e=>{
 /* ---------- 結果 ---------- */
 function renderResult(){
   const s=session; if(!s){ return go("home"); }
-  const qs=s.list.map(id=>QBY[id]), ok=qs.filter(q=>isRight(q, s.pick[q.id])).length, sc=scaled(ok,qs.length), pass=sc>=PASS;
-  const by = DOMS.map(d=>{ const l=qs.filter(q=>q.d===d); return {d, n:l.length, c:l.filter(q=>isRight(q, s.pick[q.id])).length}; }).filter(x=>x.n);
+  const PL=s.pass||PASS, qs=s.list.map(id=>QBY[id]), ok=qs.filter(q=>isRight(q, s.pick[q.id])).length, sc=scaled(ok,qs.length), pass=sc>=PL;
+  const by = [...DOMS, ...CDOMS].map(d=>{ const l=qs.filter(q=>q.d===d); return {d, n:l.length, c:l.filter(q=>isRight(q, s.pick[q.id])).length}; }).filter(x=>x.n);
   const gs = [...new Set(qs.map(q=>q.g))].map(g=>{ const l=qs.filter(q=>q.g===g); return {g, n:l.length, c:l.filter(q=>isRight(q, s.pick[q.id])).length}; }).sort((a,b)=>a.c/a.n-b.c/b.n);
   const wrong = qs.filter(q=>!isRight(q, s.pick[q.id]));
-  const need = Math.ceil((PASS-100)/900*qs.length) - ok;
+  const need = Math.ceil((PL-100)/900*qs.length) - ok;
   $("#app").innerHTML = `
     <h1>${esc(s.title)} の結果</h1>
     <div class="panel row spread">
       <div><div class="score ${pass?"pass":"fail"}">${sc}<span class="small muted"> / 1000</span></div>
-        <div class="muted">${ok} / ${qs.length} 問正解（${pct(ok,qs.length)}%）　${pass?"合格ライン（720点）クリア":"合格ライン（720点）まであと "+need+" 問"}</div>
+        <div class="muted">${ok} / ${qs.length} 問正解（${pct(ok,qs.length)}%）　${pass?`合格ライン（${PL}点）クリア`:`合格ライン（${PL}点）まであと ${need} 問`}</div>
         <div class="small muted">スコアは正答率を100〜1000点に換算した目安です</div></div>
       <div class="row"><button class="btn" id="retry" ${wrong.length?"":"disabled"}>間違えた${wrong.length}問を解き直す</button><button class="btn primary" id="home">ホームへ</button></div>
     </div>
@@ -579,11 +616,11 @@ function expHTML(q, cls){
 
 /* ---------- 要点解説 ---------- */
 // 要点解説は5つの章（サービス概要・セキュリティ・高可用・パフォーマンス・コスト）に分け、章→節の順に並べる
-const GCH = {1:"AWS サービス全体の概要", 2:"セキュリティ設計", 3:"高可用アーキテクチャ", 4:"パフォーマンス", 5:"コスト最適化"};
+const GCH = {0:"入門（IT とクラウドの基礎・クラウドプラクティショナーの範囲）", 1:"AWS サービス全体の概要", 2:"セキュリティ設計", 3:"高可用アーキテクチャ", 4:"パフォーマンス", 5:"コスト最適化"};
 const GUIDE = (DATA.guide || []).slice().sort((a,b)=>a.ch-b.ch || a.sec.localeCompare(b.sec, "ja", {numeric:true}));
 const qText = q => q.title + q.svc + q.q + q.c.join("");
 // 各テーマのキーワードを含む問題を「関連問題」とする
-const REL = Object.fromEntries(GUIDE.map(t=>[t.id, Q.filter(q=>t.kw.some(k=>qText(q).includes(k)))]));
+const REL = Object.fromEntries(GUIDE.map(t=>[t.id, (t.ch===0?CQ:Q).filter(q=>t.kw.some(k=>qText(q).includes(k)))]));
 function topicsFor(q){
   const txt = qText(q);
   return GUIDE.map(t=>({t, n:t.kw.filter(k=>txt.includes(k)).length})).filter(x=>x.n)
@@ -701,7 +738,7 @@ function renderGuide(){
   if (GSET.sort==="weak") list = [...list].sort((a,b)=>{ const x=st(a), y=st(b); return (x.n?x.c/x.n:2)-(y.n?y.c/y.n:2) || y.n-x.n; });
   if (GSET.sort==="level") list = [...list].sort((a,b)=>b.lv-a.lv);
   // 章順：GUIDE は章→節の順に並んでいるので、章が変わるところに見出しを入れる
-  let html="", last=0;
+  let html="", last=-1;
   for (const t of list) {
     if (GSET.sort==="default" && t.ch!==last) { html += `<div class="gsec">第${t.ch}章　${esc(GCH[t.ch])}</div>`; last=t.ch; }
     const s = st(t), rel = REL[t.id].length;
@@ -719,7 +756,7 @@ function renderGuide(){
       <input type="search" id="gsq" placeholder="テーマを検索（例：VPC エンドポイント，Aurora，Savings Plans）" value="${esc(GSET.q)}">
       <div class="row spread" style="margin-top:10px">
         <div class="row">
-          <select id="gsf">${[["all","全分野"], ...DOMS.map(d=>[d,DOMF[d]])].map(([v,l])=>`<option value="${v}" ${v===GSET.dom?"selected":""}>${l}</option>`).join("")}</select>
+          <select id="gsf">${[["all","全分野"], ...DOMS.map(d=>[d,DOMF[d]]), ...CDOMS.map(d=>[d,"入門："+DOMF[d]])].map(([v,l])=>`<option value="${v}" ${v===GSET.dom?"selected":""}>${l}</option>`).join("")}</select>
           <select id="gss">${[["default","章の順"],["weak","正答率の低い順"],["level","難しい順"]].map(([v,l])=>`<option value="${v}" ${v===GSET.sort?"selected":""}>${l}</option>`).join("")}</select>
         </div>
         <div class="row"><label class="chip ${GSET.brief?"on":""}"><input type="checkbox" id="gbrief" ${GSET.brief?"checked":""}>要点と図だけ</label><button class="btn sm ghost" id="gopen">すべて開く</button><button class="btn sm ghost" id="gclose">すべて閉じる</button></div>
@@ -835,6 +872,8 @@ function renderRecord(){
     <h1>学習記録</h1>
     <h2>分野別の進み具合</h2>
     <div class="panel bars">${doms.map(x=>`<div class="barrow"><div>${esc(DOMF[x.d])}</div><div class="track"><i style="width:${pct(x.n,x.tot)}%;background:var(--${x.d})"></i></div><div class="n">${x.n}/${x.tot}</div></div>`).join("")}</div>
+    ${CQ.length ? `<h2>入門（CLF 範囲）の進み具合</h2>
+    <div class="panel bars">${CDOMS.map(d=>{ const l=CQ.filter(q=>q.d===d), s=stats(l); return bar(`${DOMF[d]}（解いた ${s.n}/${l.length}）`, s.c, s.n, `var(--${d})`); }).join("")}</div>` : ""}
     <h2>サービス分類別の正答率</h2>
     <div class="panel bars">${groups.map(x=>bar(`${x.g}（${x.n}/${x.tot}）`, x.c, x.n, "var(--accent)")).join("")}</div>
     <h2>テスト履歴</h2>

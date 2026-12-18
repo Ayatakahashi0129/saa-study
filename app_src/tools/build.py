@@ -10,21 +10,23 @@ sys.stdout.reconfigure(encoding="utf-8")
 SRC = Path(__file__).resolve().parent.parent
 ROOT = SRC.parent
 DOMS = {"S", "R", "P", "C"}
+# クラウドプラクティショナー（CLF-C02）の4分野。入門の問題（data/clf.json）だけが使う
+CDOMS = {"C1", "C2", "C3", "C4"}
 
 
 def load(name):
     return json.loads((SRC / "data" / name).read_text(encoding="utf-8"))
 
 
-def check_question(x, i):
+def check_question(x, i, doms=DOMS):
     """問題データの書き間違いを見つける。見つけたら例外で止める。
     id は学習記録のキーなので、一度付けたら変えない（問題を消したら番号は欠番にする）。"""
     where = f"{i + 1} 問目（{x.get('title', '?')}）"
     for k in ("id", "d", "g", "svc", "title", "q", "c", "a", "e"):
         if k not in x:
             raise ValueError(f"{where}: '{k}' がありません")
-    if x["d"] not in DOMS:
-        raise ValueError(f"{where}: 分野 d は S/R/P/C のどれか（今は {x['d']!r}）")
+    if x["d"] not in doms:
+        raise ValueError(f"{where}: 分野 d は {'/'.join(sorted(doms))} のどれか（今は {x['d']!r}）")
     a = x["a"] if isinstance(x["a"], list) else [x["a"]]
     n = len(x["c"])
     if len(a) == 1 and n != 4:
@@ -54,6 +56,16 @@ def shuffle_choices(x, a, rng):
     return [x["c"][o] for o in perm], sorted(new_of[v] for v in a), exp_head + exp_ch
 
 
+def build_questions(raw, doms, rng):
+    out = []
+    for i, x in enumerate(raw):
+        a = check_question(x, i, doms)
+        c, a, e = shuffle_choices(x, a, rng)
+        out.append({"id": x["id"], "no": i + 1, "d": x["d"], "g": x["g"], "svc": x["svc"],
+                    "title": x["title"], "q": x["q"], "c": c, "a": a, "e": e})
+    return out
+
+
 def main():
     # 問題は分野ごとのファイル（data/questions/1_secure.json など）に書き、ファイル名順に読む
     files = sorted((SRC / "data" / "questions").glob("*.json"))
@@ -64,13 +76,10 @@ def main():
     guide = load("guide.json")
     rng = random.Random(20261128)
 
-    qs = []
-    for i, x in enumerate(raw):
-        a = check_question(x, i)
-        c, a, e = shuffle_choices(x, a, rng)
-        qs.append({"id": x["id"], "no": i + 1, "d": x["d"], "g": x["g"], "svc": x["svc"],
-                   "title": x["title"], "q": x["q"], "c": c, "a": a, "e": e})
-    ids = Counter(q["id"] for q in qs)
+    qs = build_questions(raw, DOMS, rng)
+    # 入門（CLF 範囲）の問題。SAA の問題の並べ替え結果を変えないよう、乱数は別にする
+    clf = build_questions(load("clf.json"), CDOMS, random.Random(20261219))
+    ids = Counter(q["id"] for q in qs + clf)
     if dup := [k for k, v in ids.items() if v > 1]:
         raise ValueError(f"問題の id が重複しています: {dup}")
 
@@ -79,15 +88,15 @@ def main():
     if dup := [k for k, v in terms.items() if v > 1]:
         raise ValueError(f"暗記カードの用語が重複しています（習得度を用語で記録するため）: {dup}")
     for t in guide:
-        if t["d"] not in DOMS:
-            raise ValueError(f"guide.json の {t['id']}: 分野 d は S/R/P/C のどれか")
-        if t.get("ch") not in range(1, 6) or not str(t.get("sec", "")).startswith(f"{t.get('ch')}-"):
-            raise ValueError(f"guide.json の {t['id']}: 章 ch（1〜5）と節 sec（例 \"2-3\"）が必要")
+        if t["d"] not in (CDOMS if t.get("ch") == 0 else DOMS):
+            raise ValueError(f"guide.json の {t['id']}: 分野 d は S/R/P/C（第0章は C1〜C4）のどれか")
+        if t.get("ch") not in range(0, 6) or not str(t.get("sec", "")).startswith(f"{t.get('ch')}-"):
+            raise ValueError(f"guide.json の {t['id']}: 章 ch（0〜5）と節 sec（例 \"2-3\"）が必要")
     if dup := [k for k, v in Counter(t["id"] for t in guide).items() if v > 1]:
         raise ValueError(f"guide.json の id が重複しています: {dup}")
 
     groups = [g for g, _ in Counter(q["g"] for q in qs).most_common()]
-    data = {"questions": qs, "cards": fc, "guide": guide, "groups": groups}
+    data = {"questions": qs, "clf": clf, "cards": fc, "guide": guide, "groups": groups}
     tpl = (SRC / "template.html").read_text(encoding="utf-8")
     if "/*__DATA__*/null" not in tpl:
         raise ValueError("template.html にデータの差し込み位置 /*__DATA__*/null がありません")
@@ -98,6 +107,8 @@ def main():
     out.write_text(embed(data), encoding="utf-8")
     print("問題数:", len(qs), "分野:", dict(Counter(q["d"] for q in qs)),
           "複数選択:", sum(len(q["a"]) > 1 for q in qs))
+    print("入門の問題:", len(clf), "分野:", dict(sorted(Counter(q["d"] for q in clf).items())),
+          "複数選択:", sum(len(q["a"]) > 1 for q in clf))
     print("正解の位置:", dict(sorted(Counter(v for q in qs for v in q["a"]).items())))
     print("カード:", len(fc), " 要点解説:", len(guide), " 出力:", out, f"({out.stat().st_size // 1024} KB)")
 
