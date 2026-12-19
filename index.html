@@ -250,7 +250,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(-
 .dm.R{background:var(--bR)} .dm.P{background:var(--bP)} .dm.C{background:var(--bC)}
 .svc{font-weight:700;color:var(--ink)}
 @media (max-width:560px){
-  .brand small,.kbd{display:none}
+  .brand small,.kbd,.keyhint{display:none}
   nav button{padding:4px 10px}
   .bar{padding:8px 16px;gap:6px}
   .card{min-height:320px}
@@ -585,7 +585,7 @@ function renderQuiz(){
           <button class="btn sm primary" id="next">${s.i===s.list.length-1? (s.mode==="exam"?"採点する":"結果を見る") : "次へ →"}</button></div>
       </div>
       ${s.mode==="exam"?`<div class="palette">${s.list.map((id,i)=>`<button data-j="${i}" class="${(s.pick[id]||[]).length===QBY[id].a.length?"done":""} ${i===s.i?"cur":""} ${S.flag[id]?"flag":""}">${i+1}</button>`).join("")}</div>`:""}
-      <p class="small muted" style="margin:14px 0 0">キー操作：<span class="kbd">1</span>〜<span class="kbd">${q.c.length}</span> で選択，<span class="kbd">Enter</span> で解答・次へ</p>
+      <p class="small muted keyhint" style="margin:14px 0 0">キー操作：<span class="kbd">1</span>〜<span class="kbd">${q.c.length}</span> で選択，<span class="kbd">Enter</span> で解答・次へ</p>
     </div>`;
   $("#app").onclick = e=>{
     const c=e.target.closest(".choice"); if(c && !c.disabled) return choose(+c.dataset.i);
