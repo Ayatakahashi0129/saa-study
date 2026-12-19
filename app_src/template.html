@@ -9,37 +9,24 @@
 <meta name="robots" content="noindex">
 <title>AWS SAA 試験対策</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* 文房具の配色：用紙・鉛筆（自分の印）・罫線・印刷の朱（マークシートの枠）・青ペン（覚える所の強調）・赤ペン（不正解） */
-  --bg:#f3f4ef; --panel:#fafbf7; --ink:#2f3237; --muted:#5f635b; --line:#cbd0c6;
-  --print:#c23b4e; --print-soft:#f6e3e5;
-  --accent:#2a4f8f; --accent-ink:#ffffff; --accent-soft:#e3e9f3;
-  --ok:#24764a; --ok-soft:#e1efe6; --ng:#c23b4e; --ng-soft:#f6e3e5; --warn:#b54708;
-  --S:#2f5bea; --R:#7a3fd1; --P:#0e8a7d; --C:#a15c07; --warn-soft:#fdf1e3;
-  --C1:#2a78d6; --C2:#c4320a; --C3:#12805c; --C4:#8f5206; /* 入門（CLF）の4分野 */
-  --bS:#2f5bea; --bR:#6b34c4; --bP:#0c7a6e; --bC:#8f5206; --hl:#fff6d6; --hl-line:#d9a400;
-  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --axis:#c3c2b7; /* chart series (dataviz reference palette, validated) */
-  --shadow:none;
-  --radius:8px;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#1d1f1c; --panel:#242723; --ink:#e6e7e1; --muted:#a3a79e; --line:#3a3e38;
-    --print:#f07c8a; --print-soft:#3a2328;
-    --accent:#8fb0e8; --accent-ink:#1d1f1c; --accent-soft:#22304a;
-    --ok:#5cc48a; --ok-soft:#1e3326; --ng:#f07c8a; --ng-soft:#3a2328; --warn:#f6a54b;
-    --S:#6d8dff; --R:#b38cff; --P:#3cc7b5; --C:#f0a54a; --warn-soft:#352614;
-    --C1:#5ea2f0; --C2:#ff7a59; --C3:#3ccf91; --C4:#f0a54a;
-    --bS:#2a46b0; --bR:#5a2ea6; --bP:#0a6359; --bC:#7a4508; --hl:#332b10; --hl-line:#c79a1a;
-    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --axis:#383835;
-    --shadow:none;
-  }
+  /* 設計図の配色（design.md: Engineering Blueprint Schematic）。紺の地・方眼・オレンジ（操作と選択中）・水色（図の線とリンク） */
+  color-scheme: dark;
+  --bg:#0b1623; --panel:#0f1f30; --ink:#f0f0f0; --muted:#8b9bb4; --line:#52708f; --grid:#1c2b3a;  /* 枠線は押せる部品の輪郭なので 3:1 以上 */
+  --print:#ff9f30; --print-soft:#3a2a14;                 /* いまここ・選択肢の枠・ボタン */
+  --accent:#5fc3e4; --accent-ink:#0b1623; --accent-soft:#12324a;  /* 設計図の水色：図の線・リンク・強調 */
+  --ok:#3ddc97; --ok-soft:#0f3326; --ng:#ff6b6b; --ng-soft:#3a1a1f; --warn:#ff9f30; --warn-soft:#33240f;
+  --S:#6d8dff; --R:#b38cff; --P:#3cc7b5; --C:#f0a54a;
+  --C1:#5ea2f0; --C2:#ff7a59; --C3:#3ccf91; --C4:#f0a54a;
+  --bS:#2a46b0; --bR:#5a2ea6; --bP:#0a6359; --bC:#7a4508; --hl:#2a2410; --hl-line:#ff9f30;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --axis:#3a4a5c;
+  --shadow:none; --radius:0;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,"Noto Sans Math","Cambria Math",sans-serif;line-height:1.8;font-size:16px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:"JetBrains Mono","BIZ UDGothic","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,"Noto Sans Math","Cambria Math",monospace;line-height:1.6;font-size:16px;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
 .bar{max-width:880px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -268,6 +255,41 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(-
   .bar{padding:8px 16px;gap:6px}
   .card{min-height:320px}
 }
+/* 設計図スタイル */
+/* 方眼：細い線 24px、太い線 120px */
+body{
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(rgba(28,43,58,.45) 1px, transparent 1px), linear-gradient(90deg, rgba(28,43,58,.45) 1px, transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  background-attachment:fixed;
+}
+h1{font-size:2.25rem;letter-spacing:-.01em}
+h2{font-size:1.5rem}
+/* 角はすべて直角。頼まれて正円にした ①〜⑤ と A〜D だけ残す */
+*,*::before,*::after{border-radius:0 !important}
+.steps i,.choice .k{border-radius:50% !important}
+header{background:rgba(11,22,35,.94);border-bottom:1px solid var(--line)}
+nav button[aria-current="true"]{background:transparent;color:var(--ink);font-weight:500;box-shadow:inset 0 -2px 0 var(--print)}
+.btn{transition:background-color .15s,border-color .15s,color .15s}
+.btn:hover{border-color:var(--accent)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.primary{background:var(--print);border-color:var(--print);color:var(--bg);font-weight:600}
+.btn.primary:hover{background:#eb9029;border-color:#eb9029}
+.panel,.dg,.topic,.choice,.callout{border-color:var(--line)}
+.steps .done i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.steps .now i{background:var(--print);border-color:var(--print);color:var(--bg);box-shadow:0 0 0 5px var(--print-soft)}
+.rows .big:hover:not(:disabled){background:var(--accent-soft)}
+:focus-visible{outline:2px solid var(--print);outline-offset:2px}
+@media (max-width:640px){ h1{font-size:1.75rem} h2{font-size:1.25rem} }
+/* 選択中はオレンジで示す（design.md の Active）。水色は図の線とリンクだけに使う */
+.chip.on{border-color:var(--print);background:var(--print-soft)}
+.chip input{accent-color:var(--print)}
+.seg label:has(input:checked){background:var(--print-soft);color:var(--ink);box-shadow:inset 0 -3px 0 var(--print)}
+/* 章の帯：分野の色の塗りをやめ、紺のパネルに左端の太線だけで分野を示す */
+.topic>summary,.topic>summary.R,.topic>summary.P,.topic>summary.C{background:var(--panel);color:var(--ink);border-left:6px solid var(--S)}
+.topic>summary.R{border-left-color:var(--R)} .topic>summary.P{border-left-color:var(--P)} .topic>summary.C{border-left-color:var(--C)}
 </style>
 </head>
 <body>
@@ -446,7 +468,7 @@ function startClf(k){
 // 参考書の演習：章ごと・全問・苦手。書籍の順番どおり（番号順）に出す
 function bookHome(){
   if (!BQ.length) return FB_CONFIG && /^https?:$/.test(location.protocol) && !BOOK.denied
-    ? `<h2>参考書の演習問題</h2><div class="panel row spread"><span class="small muted">🔒 手持ちの参考書の演習問題は、所有者がログインすると表示されます。${BOOK.msg?esc(BOOK.msg):""}</span>${SYNC.user?"":`<button class="btn sm" data-q="login">ログインする</button>`}</div>` : "";
+    ? `<h2>参考書の演習問題</h2><div class="panel row spread"><span class="small muted">手持ちの参考書の演習問題は、所有者がログインすると表示されます。${BOOK.msg?esc(BOOK.msg):""}</span>${SYNC.user?"":`<button class="btn sm" data-q="login">ログインする</button>`}</div>` : "";
   const st = stats(BQ), weak = BQ.filter(q=>isWeak(q.id)).length;
   const chs = [...new Set(BQ.map(q=>q.ch))].sort();
   return `<h2>参考書の演習問題 <span class="small muted">（${BQ.length}問・解いた ${st.n}問・正答率 ${st.n?pct(st.c,st.n)+"%":"—"}）</span></h2>
@@ -555,7 +577,7 @@ function renderQuiz(){
       ${need>1 && s.mode==="study" && !reveal?`<div class="row" style="margin-top:10px"><button class="btn sm primary" id="submit" ${s.tmp.length===need?"":"disabled"}>解答する（${s.tmp.length}/${need}）</button></div>`:""}
       ${reveal?`<div class="verdict ${ok?"ok":"ng"}">${ok?"正解！":"不正解…"}　正解は ${q.a.map(i=>KEYS[i]).join("・")}</div>
         <div class="exp">${expHTML(q, "")}</div>
-        ${topicsFor(q).length?`<div class="glinks">📘 要点解説：${topicsFor(q).map(t=>`<a data-topic="${t.id}">${esc(t.t)}</a>`).join("")}</div>`:""}`:""}
+        ${topicsFor(q).length?`<div class="glinks">要点解説：${topicsFor(q).map(t=>`<a data-topic="${t.id}">${esc(t.t)}</a>`).join("")}</div>`:""}`:""}
       <div class="navq">
         <div class="row"><button class="btn sm ghost" id="prev" ${s.i?"":"disabled"}>← 前へ</button>
           <button class="btn sm ghost" id="flag">${S.flag[q.id]?"★ 見直し登録済み":"☆ 見直しに登録"}</button></div>
@@ -809,7 +831,7 @@ function block(b){
   if (type==="p") return `<p>${md(a)}</p>`;
   if (type==="f") return `<pre class="formula">${esc(a)}</pre>`;
   if (type==="list") return lis(a);
-  if (type==="trap") return `<div class="callout trap"><b>⚠ ひっかけ注意</b>${Array.isArray(a)?lis(a):md(a)}</div>`;
+  if (type==="trap") return `<div class="callout trap"><b>ひっかけ注意</b>${Array.isArray(a)?lis(a):md(a)}</div>`;
   if (type==="tip") return `<div class="callout tip"><b>覚え方</b>${md(a)}</div>`;
   if (type==="pt") return `<div class="callout pt"><b>問題文のキーワード</b>${Array.isArray(a)?lis(a):md(a)}</div>`;
   // ["name", [[略語の文字, 元の語], ...], 補足]
@@ -961,7 +983,7 @@ function renderGloss(){
     const hit = CARDS.filter(c=>!k || (c.t+c.d+c.g).toLowerCase().includes(k));
     const hl = s=> k? esc(s).replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"), m=>`<mark>${m}</mark>`) : esc(s);
     $("#gn").textContent = `${hit.length}件`;
-    $("#gl").innerHTML = hit.map(c=>`<div class="item"><div class="row spread"><b>${hl(c.t)}</b><span class="small muted">${esc(c.g)}　${(S.box[c.t]||0)>=3?"✔ 習得":""}</span></div><div class="small">${hl(c.d)}</div></div>`).join("") || `<div class="empty">見つかりませんでした</div>`;
+    $("#gl").innerHTML = hit.map(c=>`<div class="item"><div class="row spread"><b>${hl(c.t)}</b><span class="small muted">${esc(c.g)}　${(S.box[c.t]||0)>=3?"習得済み":""}</span></div><div class="small">${hl(c.d)}</div></div>`).join("") || `<div class="empty">見つかりませんでした</div>`;
   };
   draw();
   $("#gq").oninput = e=>{ GQ=e.target.value; draw(); };
@@ -985,7 +1007,7 @@ function renderRecord(){
     <div class="panel">
       ${!FB_CONFIG ? `<p class="small" style="margin:0">同期の機能はまだ設定されていません（<code>app_src/template.html</code> の <code>FB_CONFIG</code> に Firebase の設定を書くと使えます）。</p>`
         : !/^https?:$/.test(location.protocol) ? `<p class="small" style="margin:0">ログインして同期する機能は、Web版（GitHub Pages など）で使えます。</p>`
-        : SYNC.user ? `<div class="row spread"><span>🔄 ${esc(SYNC.user.email||"ログイン中")} で同期中：${esc(SYNC.msg || "準備完了")}</span><span class="row"><button class="btn sm" id="syncnow">今すぐ同期</button><button class="btn sm ghost" id="syncoff">ログアウト</button></span></div>`
+        : SYNC.user ? `<div class="row spread"><span>${esc(SYNC.user.email||"ログイン中")} で同期中：${esc(SYNC.msg || "準備完了")}</span><span class="row"><button class="btn sm" id="syncnow">今すぐ同期</button><button class="btn sm ghost" id="syncoff">ログアウト</button></span></div>`
         : `<p class="small" style="margin-top:0">Googleアカウントでログインすると、学習記録（解いた問題・カードの習得度・履歴）をデータベース（Firebase）に保存し、同じアカウントでログインした端末どうしで自動的に共有します。記録を読み書きできるのは本人だけです。</p>
            <div class="row"><button class="btn sm primary" id="syncsave">Googleでログインして同期</button></div>
            ${SYNC.msg?`<p class="small muted">${esc(SYNC.msg)}</p>`:""}`}
