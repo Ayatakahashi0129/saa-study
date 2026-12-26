@@ -6,10 +6,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SAA対策">
+<meta name="theme-color" content="#0b1623">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="robots" content="noindex">
 <title>AWS SAA 試験対策</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet" crossorigin>
 <style>
 :root{
   /* 設計図の配色（design.md: Engineering Blueprint Schematic）。紺の地・方眼・オレンジ（操作と選択中）・水色（図の線とリンク） */
@@ -1010,7 +1014,7 @@ function renderRecord(){
         : SYNC.user ? `<div class="row spread"><span>${esc(SYNC.user.email||"ログイン中")} で同期中：${esc(SYNC.msg || "準備完了")}</span><span class="row"><button class="btn sm" id="syncnow">今すぐ同期</button><button class="btn sm ghost" id="syncoff">ログアウト</button></span></div>`
         : `<p class="small" style="margin-top:0">Googleアカウントでログインすると、学習記録（解いた問題・カードの習得度・履歴）をデータベース（Firebase）に保存し、同じアカウントでログインした端末どうしで自動的に共有します。記録を読み書きできるのは本人だけです。</p>
            <div class="row"><button class="btn sm primary" id="syncsave">Googleでログインして同期</button></div>
-           ${SYNC.msg?`<p class="small muted">${esc(SYNC.msg)}</p>`:""}`}
+           ${SYNC.msg?`<p class="small muted" style="overflow-wrap:anywhere">${esc(SYNC.msg)}</p>`:""}`}
     </div>
     ${BOOK_LOCAL && FB_CONFIG && /^https?:$/.test(location.protocol) ? `<h2>参考書の演習問題（ローカル版だけの操作）</h2>
     <div class="panel">
@@ -1032,7 +1036,7 @@ function renderRecord(){
   if ($("#syncnow")) $("#syncnow").onclick = ()=>syncNow(true);
   if ($("#syncoff")) $("#syncoff").onclick = fbLogout;
   if ($("#bookup")) $("#bookup").onclick = uploadBook;
-  if (FB_CONFIG && !FB && !FBP && !SYNC.failed && /^https?:$/.test(location.protocol)) fb().catch(e=>{ SYNC.failed = true; SYNC.msg = "同期の準備ができませんでした："+fbErr(e); renderRecord(); });
+  if (FB_CONFIG && !FB && !FBP && !SYNC.failed && /^https?:$/.test(location.protocol)) fb().catch(e=>{ SYNC.failed = true; SYNC.msg = "同期の準備ができませんでした："+fbErr(e); if (view==="record") renderRecord(); });
 }
 
 /* ---------- 端末間の同期（Firebase） ----------
@@ -1098,7 +1102,7 @@ async function uploadBook(){
     }
     BOOK.msg = `${chs.length}章・${BQ.length}問を保存しました（${new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})}）`;
   } catch(e) { BOOK.msg = "保存できませんでした：" + (e.code ? fbErr(e) : e.message); }
-  renderRecord();
+  if (view==="record") renderRecord();
 }
 const userDoc = () => FB.F.doc(FB.db, "users", SYNC.user.uid);
 const fbErr = e => ({
@@ -1132,7 +1136,7 @@ function fbLogin(){
 async function fbLogout(){
   try { localStorage.removeItem(KEY+"-fb"); } catch(e) {}
   if (FB) await FB.A.signOut(FB.auth);
-  SYNC.msg = "ログアウトしました（この端末の記録はそのまま残ります）"; renderRecord();
+  SYNC.msg = "ログアウトしました（この端末の記録はそのまま残ります）"; if (view==="record") renderRecord();
 }
 function mergeState(a, b){
   const reset = Math.max(a.resetAt||0, b.resetAt||0), newer = (x,y)=>((x&&x.t)||0) >= ((y&&y.t)||0) ? x : y;
@@ -1153,10 +1157,12 @@ async function syncNow(manual){
   try {
     const {F} = FB, ref = userDoc(), snap = await F.getDoc(ref), d = snap.exists() ? snap.data() : {};
     const merged = mergeState(S, remoteState(d) || {ans:{}, flag:{}, box:{}, hist:[]}), text = JSON.stringify(merged);
-    if (text !== d.state) await F.setDoc(ref, {state:text, updatedAt:F.serverTimestamp()}, {merge:true});
+    // オフラインだと送信は電波が戻るまで終わらない。後で取り込むと、待つ間に解いた記録を消してしまう
     S = merged; try { localStorage.setItem(KEY, text); } catch(e) {}
+    if (text !== d.state) await F.setDoc(ref, {state:text, updatedAt:F.serverTimestamp()}, {merge:true});
     SYNC.msg = `${new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})} に同期しました（解いた問題 ${Object.keys(S.ans).length}問）`;
     if (view==="home" || view==="record") render();
+    if (JSON.stringify(S) !== text) scheduleSync(); // 待つ間に増えた分を送る
   } catch(e) { SYNC.msg = "同期できませんでした：" + fbErr(e); if (view==="record") renderRecord(); }
   SYNC.busy = false;
 }
@@ -1166,6 +1172,64 @@ document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState
   render();
   let on = null; try { on = localStorage.getItem(KEY+"-fb"); } catch(e) {}
   if (FB_CONFIG && on && /^https?:$/.test(location.protocol)) fb().catch(e=>{ SYNC.failed = true; SYNC.msg = "同期の準備ができませんでした："+fbErr(e); });
+})();
+</script>
+<script>
+// オフライン対応（PWA）。sw.js が index.html をキャッシュするので、一度
+// オンラインで開けば、次からは通信がなくても問題・解説・カード・模試が使える。
+// 記録は localStorage に残り、ログイン・同期・参考書だけオンラインが必要。
+// 公開版（/ と index.html）でだけ登録する。index.local.html や template.html を
+// 直接開いたときは登録しない（別のページをキャッシュで上書きしないため）。
+(() => {
+  const bar = document.createElement("div");
+  bar.setAttribute("role", "status");
+  bar.style.cssText = "display:none;align-items:center;gap:10px;width:min(848px,calc(100% - 32px));margin:12px auto 0;padding:8px 16px;background:var(--panel);border:1px solid var(--line);font-size:.8125rem;line-height:1.5";
+  const msg = document.createElement("span");
+  const btn = document.createElement("button");
+  btn.textContent = "再読み込み";
+  btn.className = "btn sm";
+  btn.style.flex = "none";
+  // 途中のテストは保存していないので、再読み込みすると消える
+  btn.addEventListener("click", () => {
+    if (session && !session.finished && !confirm("途中のテストは消えます。再読み込みしますか？")) return;
+    location.reload();
+  });
+  bar.append(msg, btn);
+  document.querySelector("main").before(bar); // 固定表示にすると「次へ」に重なる
+
+  let updateReady = false;
+  const show = () => {
+    if (updateReady) {
+      msg.textContent = "新しい版があります。再読み込みすると切り替わります（記録はそのまま残ります）。";
+      btn.style.display = "";
+      bar.style.display = "flex";
+    } else if (!navigator.onLine) {
+      msg.textContent = "オフライン中です。学習と記録はこの端末で続けられます（同期・参考書はオンライン時）。";
+      btn.style.display = "none";
+      bar.style.display = "flex";
+    } else if (SYNC.failed) {
+      msg.textContent = "同期が止まっています。通信できるときに再読み込みすると再開します。";
+      btn.style.display = "";
+      bar.style.display = "flex";
+    } else {
+      bar.style.display = "none";
+    }
+  };
+  addEventListener("online", show);
+  addEventListener("offline", show);
+  // Firebase を読み込めないと、再読み込みするまで同期は止まったままになる
+  if (FBP) FBP.catch(show);
+  show();
+
+  if ("serviceWorker" in navigator
+      && (location.pathname.endsWith("/") || location.pathname.endsWith("/index.html"))) {
+    navigator.serviceWorker.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "SAA_APP_UPDATED") { updateReady = true; show(); }
+    });
+    addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch((e) => console.warn("オフライン用の保存を準備できませんでした：", e));
+    });
+  }
 })();
 </script>
 </body>
